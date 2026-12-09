@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart-Recovery Portal — Phase 1 | Identity Verification</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Smart-Recovery Portal — Phase 1 <span class="story-id-badge">Story: P2P-1.3 / P2P-4.1</span></h1>
+            <p class="subtitle">Identity Verification Gate</p>
+        </header>
+
+        <main>
+            <section class="main-content">
+                <h2>Verify Your Identity</h2>
+                <p class="intro-text">To protect your account, we need to verify a few details. This is a one-time check required before access to your account balance.</p>
+
+                <!-- Validation Banner: IDV Gate -->
+                <div class="validation-banner pass">
+                    <strong>✓ Full Identity Verification Gate Active (P2P-1.3)</strong>
+                    Before exposing any account balance or payment options, legacy attributes + external check must be validated. Failure routes to representative with IDV_Failure reason code.
+                </div>
+
+                <form id="idvForm" class="idv-form">
+                    <fieldset>
+                        <legend>Legacy Account Attributes</legend>
+                        
+                        <div class="form-group">
+                            <label for="fullName">Full Name</label>
+                            <input type="text" id="fullName" name="fullName" class="form-control" value="James Mitchell" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="dob">Date of Birth (DD/MM/YYYY)</label>
+                            <input type="text" id="dob" name="dob" class="form-control" placeholder="e.g., 15/06/1985" value="15/06/1985">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="postcode">Postcode</label>
+                            <input type="text" id="postcode" name="postcode" class="form-control" placeholder="e.g., SW1A 1AA" value="M1 1AA">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="accountRef">Account Reference</label>
+                            <input type="text" id="accountRef" name="accountRef" class="form-control" value="UK-C-2024-0847" readonly>
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Security Questions (External Verification)</legend>
+                        <p class="legend-hint">These are verified against external data sources in real-time.</p>
+                        
+                        <div class="form-group">
+                            <label for="phone">Last 4 digits of registered phone?</label>
+                            <input type="text" id="phone" name="phone" class="form-control" placeholder="XXXX" value="1234" maxlength="4">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="secondQuestion">First pet's name?</label>
+                            <input type="text" id="secondQuestion" name="secondQuestion" class="form-control" placeholder="Pet name" value="Max">
+                        </div>
+                    </fieldset>
+
+                    <div class="form-group">
+                        <div class="button-group">
+                            <button type="submit" class="btn btn-primary">Verify & Proceed to Account Summary</button>
+                            <button type="button" class="btn btn-secondary" onclick="goBack()">Back to Landing Page</button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Reviewer Exception Control -->
+                <div class="reviewer-section">
+                    <details>
+                        <summary>Reviewer: Test IDV Exception Path</summary>
+                        <p class="reviewer-note">Use this to test the IDV failure flow:</p>
+                        <div class="scenario-buttons" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <button type="button" class="btn btn-small" onclick="testIDVPass()">✓ IDV Pass → account-summary.html</button>
+                            <button type="button" class="btn btn-small" onclick="testIDVFail()">✗ IDV Fail → routed-support.html (IDV_Failure)</button>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- Flow Documentation -->
+                <div class="help-box">
+                    <h4>🔄 Identity Verification Gate (P2P-1.3)</h4>
+                    <p><strong>Purpose:</strong> Confirm customer identity before exposing balance and payment options.</p>
+                    <p><strong>Validation Rules:</strong> Legacy attributes (name, DOB, postcode, account ref) + external security checks (phone digits, pet name) must all be valid.</p>
+                    <p><strong>Outcomes:</strong></p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><strong>Pass (IDV_Passed):</strong> → <a href="account-summary.html" style="color: var(--primary);">account-summary.html (P2P-1.2)</a> to review balance and choose next action</li>
+                        <li><strong>Fail (IDV_Failure):</strong> → <a href="routed-support.html" style="color: var(--primary);">routed-support.html (P2P-3.1)</a> with reason code IDV_Failure + last step reached</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><strong>Audit Trail (P2P-4.1):</strong> Every attempt is logged with timestamp, screen, and action.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Bottom Annotation Block -->
+    <footer class="annotation-block">
+        <div class="annotation-content">
+            <p><strong>═════════════════════════════════════════════════════════════════════════</strong></p>
+            <p><strong>Screen Name:</strong> Identity Verification (IDV) Gate</p>
+            <p><strong>Mapped Jira Story IDs:</strong> P2P-1.3, P2P-4.1</p>
+            <p><strong>Key Data Shown:</strong> Legacy attributes (name, DOB, postcode, account ref), external security questions, audit trail logging</p>
+            <p><strong>Validation / Business Rule:</strong> IF (legacy attributes valid AND external checks pass) THEN IDV_Passed; ELSE IDV_Failure + route to representative with last step reached</p>
+            <p><strong>Next Step:</strong> Pass IDV → account-summary.html (P2P-1.2); Fail IDV → routed-support.html (P2P-3.1) with IDV_Failure reason code</p>
+            <p><strong>Branch Outcome:</strong> Happy Path (IDV_Passed) → Account Summary | Exception Path (IDV_Failure) → Routed to Representative</p>
+            <p><strong>═════════════════════════════════════════════════════════════════════════</strong></p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        // Set Story IDs for this screen
+        window.STORY_IDS = ['P2P-1.3', 'P2P-4.1'];
+
+        // Check demo scenario on page load and auto-route if needed
+        document.addEventListener('DOMContentLoaded', function() {
+            const demoScenario = getDemoScenario();
+            
+            // Auto-trigger IDV Fail if that's the active demo scenario
+            if (demoScenario === 'idv-fail') {
+                setTimeout(function() {
+                    testIDVFail();
+                }, 500);
+            }
+        });
+
+        document.getElementById('idvForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Store session data
+            sessionStorage.setItem('idvAttempted', 'true');
+            sessionStorage.setItem('idvResult', 'pass');
+            
+            appendAuditEntry('Identity Verification (P2P-1.3)', 'IDV validation passed; customer authenticated');
+            
+            // Redirect to account summary
+            window.location.href = 'account-summary.html';
+        });
+
+        function testIDVPass() {
+            sessionStorage.setItem('idvAttempted', 'true');
+            sessionStorage.setItem('idvResult', 'pass');
+            
+            appendAuditEntry('Identity Verification (P2P-1.3)', 'Reviewer triggered IDV Pass scenario');
+            window.location.href = 'account-summary.html';
+        }
+
+        function testIDVFail() {
+            recordFallout(REASON_CODES.IDV_FAILURE, 'verify-identity.html');
+            sessionStorage.setItem('idvAttempted', 'true');
+            sessionStorage.setItem('idvResult', 'fail');
+            
+            appendAuditEntry('Identity Verification (P2P-1.3)', 'Reviewer triggered IDV Fail scenario → routed-support.html');
+            window.location.href = 'routed-support.html';
+        }
+
+        function goBack() {
+            if (confirm('Return to landing page? Any unsaved progress will be lost.')) {
+                appendAuditEntry('Identity Verification', 'Customer returned to landing page from verify-identity screen');
+                sessionStorage.clear();
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>

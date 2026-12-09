@@ -1,0 +1,425 @@
+Summary,Issue key,Issue id,Issue Type,Status,Project key,Project name,Project type,Project lead,Project lead id,Project description,Priority,Resolution,Assignee,Assignee Id,Reporter,Reporter Id,Creator,Creator Id,Created,Updated,Last Viewed,Resolved,Due date,Votes,Description,Environment,Watchers,Watchers Id,Original estimate,Remaining Estimate,Time Spent,Work Ratio,Σ Original Estimate,Σ Remaining Estimate,Σ Time Spent,Security Level,Custom field (Development),Custom field (Issue color),Custom field (Rank),Custom field (Start date),Custom field (Story point estimate),Custom field (Team),Custom field (Vulnerability),Parent,Parent key,Parent summary,Status category,Status category changed
+Access and verification,C27YPORTAL-1,10005,Epic,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,Medium,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 11:18 AM,09/Dec/26 11:18 AM,09/Dec/26 11:58 AM,,,0,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i0000o:,,,,,,,,To Do,09/Dec/26 11:18 AM
+Account visibility,C27YPORTAL-2,10006,Epic,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,Medium,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 11:18 AM,09/Dec/26 11:18 AM,,,,0,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i0000w:,,,,,,,,To Do,09/Dec/26 11:18 AM
+Routing and exception handling,C27YPORTAL-4,10008,Epic,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,Medium,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 11:18 AM,09/Dec/26 11:18 AM,,,,0,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i00013:,,,,,,,,To Do,09/Dec/26 11:18 AM
+Reporting and audit trail,C27YPORTAL-5,10009,Epic,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,Medium,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 11:18 AM,09/Dec/26 11:18 AM,,,,0,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i00017:,,,,,,,,To Do,09/Dec/26 11:18 AM
+Non-functional needs and customer messaging,C27YPORTAL-6,10010,Epic,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,Medium,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 11:18 AM,09/Dec/26 11:18 AM,,,,0,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i00019:,,,,,,,,To Do,09/Dec/26 11:18 AM
+P2P-4.6: Queue asynchronous nightly legacy batch write-back,C27YPORTAL-25,10029,Story,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,High,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 12:15 PM,09/Dec/26 3:30 PM,09/Dec/26 3:30 PM,,,0,"h3. User story
+
+As a Product Manager, when confirmed portal commitments, fallout reason codes, and closed-loop callback outcomes need to be written back to the legacy system, I want them queued for asynchronous nightly batch write-back so that legacy account statuses stay aligned without a complex real-time API build.
+
+h3. Business Value
+
+This is a high-complexity integration story involving a 20-year-old legacy schema. The goal is to keep legacy account statuses aligned while avoiding a high-cost real-time legacy integration. The nightly 24h cadence is an explicit assumption that needs technical verification.
+
+h3. Acceptance criteria
+
+* Confirmed portal commitments ({{P2P-2.5}}) and representative callback outcomes ({{P2P-4.3}}) are queued asynchronously for the scheduled nightly batch export without blocking customer confirmation screens.
+* Batch write-back updates standardised status fields in the legacy system and ingests updated legacy payment/hold statuses for broken-P2P detection ({{P2P-3.4}}).
+* Failed batch records are quarantined with error codes and surfaced in the Queue Observability View without overwriting existing legacy history.
+
+h3. Other information
+
+* Business value: Keeps legacy account statuses aligned without risking a high-cost real-time legacy integration.
+* Dependencies: {{P2P-2.5}}, {{P2P-4.1}}, {{P2P-4.3}}, Legacy batch import interface.
+* Priority: P1.",,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i00019:0004,,,,,10010,C27YPORTAL-6,Non-functional needs and customer messaging,To Do,09/Dec/26 12:15 PM
+P2P-4.5: Send instant digital commitment receipt,C27YPORTAL-24,10028,Story,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,High,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 12:15 PM,09/Dec/26 3:30 PM,09/Dec/26 3:30 PM,,,0,"h3. User story
+
+As a customer who has just confirmed an online Promise-to-Pay or instalment plan, I want an immediate SMS or email receipt showing my reference number, agreed amount(s), and payment date(s) so that I have written proof of my arrangement without calling in.
+
+h3. Business Value
+
+This feature provides immediate confirmation proof while the nightly legacy batch write-back runs asynchronously. It builds customer trust in self-service and helps prevent repeat confirmation calls.
+
+h3. Acceptance criteria
+
+* The SMS or email receipt arrives within 5 minutes of commitment confirmation ({{P2P-2.5}}).
+* The receipt shows:
+** the commitment reference ID
+** the agreed payment date(s)
+** the payment amount(s)
+** representative contact details
+* If the message cannot be sent:
+** the confirmation screen displays the full receipt details
+** a download/print option is available
+** a delivery warning is logged in the audit trail
+
+h3. Other information
+
+* Dependencies: {{P2P-2.5}}, {{P2P-4.1}}
+* Priority: {{P1}}",,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i00019:0009,,,,,10010,C27YPORTAL-6,Non-functional needs and customer messaging,To Do,09/Dec/26 12:15 PM
+P2P-4.4: Send automated SMS and email payment reminders,C27YPORTAL-23,10027,Story,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,High,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 12:14 PM,09/Dec/26 12:14 PM,09/Dec/26 3:30 PM,,,0,"h3. User story
+
+As an eligible early-stage customer, when I meet the criteria for a self-service payment reminder, I want to receive timely automated SMS and email reminders with my secure portal link or callback details so that I am aware of my self-service option and do not miss payment deadlines.
+
+h3. Business Value
+
+This issue is about sending automated payment reminders by SMS and email to eligible early-stage customers. It is intended to increase self-service awareness and reduce missed payment follow-ups at low cost.
+
+h3. Acceptance criteria
+
+* Dispatch authenticated SMS and email invitations only to accounts that pass {{P2P-1.1}}:
+** {{delinquency_stage = early}}
+** {{risk_flag = N}}
+* Use Compliance-approved templates.
+* Suppress duplicate portal invitations for accounts that already have an active {{Commitment_Confirmed}} status in portal telemetry.
+* Record each dispatched message in the append-only audit log, including:
+** channel
+** timestamp
+** delivery status
+
+h3. Other information
+
+* Dependencies:
+** {{P2P-1.1}}
+** {{P2P-4.1}}
+** Approved messaging templates
+* Priority: {{P1}}
+* Notes / assumptions:
+** Requires approved messaging templates and SMS/email gateway credentials.",,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i00019:000i,,,,,10010,C27YPORTAL-6,Non-functional needs and customer messaging,To Do,09/Dec/26 12:14 PM
+P2P-4.3: Write back closed-loop representative callback outcomes,C27YPORTAL-22,10026,Story,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,High,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 12:13 PM,09/Dec/26 3:30 PM,09/Dec/26 3:30 PM,,,0,"h3. User story
+
+As a Collections Representative, when I handle a queued case, I want to log a structured callback outcome code and case-state update so that resolved accounts or new commitments stop aging in the queue while still-open cases re-queue with full notes attached.
+
+h3. Business Value
+
+This issue closes the representative callback loop with the same append-only discipline as the customer portal. It helps prevent handled cases from aging artificially and preserves case memory across shifts.
+
+h3. Acceptance criteria
+
+* After executing a callback, the representative selects a structured outcome code:
+** {{Resolved / Paid}}
+** {{New P2P / Plan Logged}}
+** {{Vulnerability / Specialist Hand-off}}
+** {{Still Open — Re-Queue}}
+* Selecting {{Resolved / Paid}} or {{New P2P / Plan Logged}} writes the outcome to the append-only audit log and closes the queue item so aging stops immediately.
+* Selecting {{Still Open — Re-Queue}} retains all prior context plus the new callback note and returns the case to the active queue.
+
+h3. Other information
+
+* Dependencies:
+** P2P-3.1
+** P2P-4.1
+** P2P-4.2
+* Priority: P1",,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i00019:001,,,,,10009,C27YPORTAL-5,Reporting and audit trail,To Do,09/Dec/26 12:13 PM
+P2P-4.2: View honest-cadence Queue Observability & Channel Summary,C27YPORTAL-21,10025,Story,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,High,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 12:12 PM,09/Dec/26 5:01 PM,09/Dec/26 5:01 PM,,,0,"*User story*
+As a Senior Collections Team Leader, I want a Queue Observability View that separates Live Portal Telemetry from Nightly-Lagged Metrics, so that my team and management can track portal commitments, fallout reason codes, queue aging, and channel resolution without re-checking legacy spreadsheets.
+
+*Business value*
+Prevents duplicate spreadsheet checks by staff and gives leadership accurate, refresh-honest queue visibility.
+
+*Acceptance criteria*
+
+* *Live Portal Telemetry* displays real-time counts and status of portal-submitted commitments ({{Pending Confirmation}}, {{Active Plan}}, {{Completed}}, and live {{Overdue}} where due date has passed), distinct fallout and hold reason codes ({{IDV_Failure}}, {{Hardship_Vulnerability}}, {{Ineligible_Plan}}, {{Legal_Hold}}, {{Complaint_Hold}}, {{Incomplete_Session}}), live aging for portal-sourced queue items, and {{SLA_Breached}} escalations in the Team Leader view.
+* *Nightly-Lagged Metrics* explicitly labels batch-refreshed figures ({{Excluded_Cohort}} aging, {{Broken_P2P}} count and aging post-nightly reconciliation, verified P2P fulfilment rate, and channel resolution split) alongside the last batch sync timestamp.
+* Queue items can be filtered by {{PRIORITY VULNERABILITY FLAG}}, {{SLA_Breached}}, and exact reason code ({{Excluded_Cohort}}, {{IDV_Failure}}, {{Hardship_Vulnerability}}, {{Ineligible_Plan}}, {{Legal_Hold}}, {{Complaint_Hold}}, {{Incomplete_Session}}, {{Broken_P2P}}); the {{Stacked-Risk}} filter is wired to {{P2P-3.5}} (P2) and displayed as a Phase 2 placeholder badge until {{P2P-3.5}} is delivered.
+
+*Dependencies*
+P2P-2.5, P2P-3.1, P2P-4.1 (Optional P2 dependency: P2P-3.5 for active Stacked-Risk filtering)
+
+*Priority*
+P1
+
+*Notes / assumptions*
+Reason-code strings match {{P2P-1.1}}, {{P2P-1.3}}, {{P2P-2.3}}, {{P2P-2.4}}, {{P2P-3.1}}, {{P2P-3.2}}, {{P2P-3.3}}, and {{P2P-3.4}} character-for-character; {{Broken_P2P}} sits strictly in Nightly-Lagged Metrics while {{Overdue}} (due date passed) stays in Live Portal Telemetry.",,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i00019:002,,,,,10009,C27YPORTAL-5,Reporting and audit trail,To Do,09/Dec/26 12:12 PM
+P2P-4.1: Record immutable append-only audit trail,C27YPORTAL-20,10024,Story,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,High,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 12:11 PM,09/Dec/26 3:30 PM,09/Dec/26 3:30 PM,,,0,"h3. User story
+
+As a Finance and Compliance Director, when eligibility checks, identity results, plan submissions, pre-commit hold checks, commitment confirmations, and representative callback actions occur, I want them recorded in an immutable append-only audit log so that legacy case history is never overwritten and every decision is auditable.
+
+h3. Business Value
+
+This is a core logging service. It preserves legacy case history integrity and gives Compliance a complete decision trail. It is a foundational service required by all routing, confirmation, and reporting stories.
+
+h3. Acceptance criteria
+
+* Every automated and user action writes a new chronological record containing:
+** timestamp
+** actor (System, Customer, or Rep ID)
+** event type
+** reason code
+** payload summary
+* Existing audit records and legacy case history cannot be edited, deleted, or overwritten.
+* Audit entries are queryable by account ID and case ID for compliance review and month-end reconciliation.
+
+h3. Other information
+
+* Dependencies: None
+* Priority: P1",,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i00019:004,,,,,10009,C27YPORTAL-5,Reporting and audit trail,To Do,09/Dec/26 12:11 PM
+P2P-3.5: Flag stacked-risk cases in queue for Team Leader review,C27YPORTAL-19,10023,Story,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,Medium,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 12:11 PM,09/Dec/26 5:01 PM,09/Dec/26 5:00 PM,,,0,"*User story*
+As a Senior Collections Team Leader, I want representatives to be able to manually flag stacked-risk or unexpectedly complex cases in the queue for Team Leader review, so that multi-issue cases receive supervisor intervention without creating a separate workflow lane.
+
+*Business value*
+Gives Team Leaders visibility into complex multi-issue cases without expanding Phase 1 build scope.
+
+*Acceptance criteria*
+
+* A representative can manually apply an {{In-Queue Manager Intervention}} / {{Stacked-Risk}} flag to any active case in the representative queue during triage or callback handling.
+* Manually flagged cases surface in the Team Leader view with full audit, fallout, and callback context attached.
+* Escalation flag state changes (actor, timestamp, and reason note) are recorded in the append-only audit log ({{P2P-4.1}}).
+
+*Dependencies*
+P2P-3.1, P2P-4.1
+
+*Priority*
+P2
+
+*Notes / assumptions*
+Explicitly manual (rep-initiated) in Phase 1; automated risk-scoring triggers for stacked-risk escalation are parked for Phase 2. First story to defer if the 2-week build schedule tightens (using a standard callback queue note as the interim workaround).",,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i00019:009,,,,,10008,C27YPORTAL-4,Routing and exception handling,To Do,09/Dec/26 12:11 PM
+P2P-3.4: Re-queue broken Promises-to-Pay with prior commitment history,C27YPORTAL-18,10022,Story,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,High,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 12:10 PM,09/Dec/26 3:29 PM,09/Dec/26 3:29 PM,,,0,"h3. User story
+
+As a Collections Representative, when a confirmed Promise-to-Pay or instalment plan is missed past its due date, I want it to automatically re-enter my queue with the prior commitment history attached so that I follow up with full context rather than treating it as a blank account.
+
+h3. Business Value
+
+Broken Promise-to-Pay and instalment plans should not stall until month-end. Re-queuing them with history helps avoid no-memory dead cases and supports follow-up with the full prior context.
+
+h3. Acceptance criteria
+
+* When batch reconciliation flags a confirmed Promise-to-Pay or instalment as unpaid past its due date ({{Broken_P2P}}), the case re-enters the representative queue rather than terminating.
+* The re-queued record displays:
+** the original commitment reference
+** the promised date
+** the promised amount
+** prior portal history
+* When batch reconciliation confirms payment received, the case:
+** logs {{Commitment_Fulfilled}}
+** updates the channel resolution split
+** closes without representative intervention
+
+h3. Other information
+
+* Dependencies: P2P-2.5, P2P-3.1, P2P-4.6
+* Priority: P1
+* Note: Depends on nightly legacy payment status reconciliation ({{P2P-4.6}}).",,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i00019:00i,,,,,10008,C27YPORTAL-4,Routing and exception handling,To Do,09/Dec/26 12:10 PM
+P2P-3.3: Recover or route abandoned sessions after 24 hours,C27YPORTAL-17,10021,Story,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,Medium,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 12:10 PM,09/Dec/26 3:29 PM,09/Dec/26 3:29 PM,,,0,"h3. User story
+
+As a Collections Operations Lead, when an authenticated customer verifies their identity or views their balance but leaves before commitment confirmation, I want them to receive one recovery reminder and, if the session is still incomplete after 24 hours, be routed to a representative with last-step context so that started sessions do not stall silently.
+
+h3. Business Value
+
+This issue is about preventing stalled sessions and reducing missed follow-ups without manual tracking. It applies to authenticated customers who exit before commitment confirmation and do not trigger hardship escalation.
+
+h3. Acceptance criteria
+
+* Start a 24-hour timer when an authenticated customer exits before commitment confirmation without triggering hardship escalation.
+* Send one automated recovery reminder before the timer expires.
+* If the customer resumes and confirms a commitment, cancel the timer.
+* If the session is still incomplete after 24 hours, record {{Incomplete_Session}} with the last portal step reached.
+* Route the case to the representative queue.
+
+h3. Other information
+
+* Dependencies: P2P-1.2, P2P-3.1, P2P-4.4
+* Priority: P2
+* Notes / assumptions: Single reminder cap prevents customer over-contact.",,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i00019:01,,,,,10008,C27YPORTAL-4,Routing and exception handling,To Do,09/Dec/26 12:10 PM
+P2P-3.2: Intercept in-portal hardship and vulnerability self-declarations,C27YPORTAL-16,10020,Story,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,High,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 12:08 PM,09/Dec/26 5:00 PM,09/Dec/26 5:00 PM,,,0,"*User story*
+As a customer experiencing financial hardship or vulnerability, I want a clear option inside the portal to declare hardship or request specialist support at any step, so that I am immediately connected to a human representative rather than an automated plan.
+
+*Business value*
+Protects vulnerable customers under Duty of Care with a measurable escalation SLA and catches mid-cycle hardship cases between batch syncs.
+
+*Acceptance criteria*
+
+* Selecting hardship, vulnerability, or specialist support closes the self-service plan flow cleanly on the customer screen with confirmation that a representative will follow up.
+* Creates a high-priority item in the *representative queue* tagged with {{PRIORITY VULNERABILITY FLAG}}, reason code {{Hardship_Vulnerability}}, and the last portal step reached.
+* Triggers an immediate alert notification ({{Alert_Rep_TL_Queue}}) to the on-duty Team Leader view, sorts the case above routine payment-plan fallouts, applies a {{PROPOSED}} within-2-business-hours priority callback SLA ({{Mon–Fri 08:30–17:00}}, excluding UK bank holidays; flags raised after {{17:00}} start the SLA clock at {{08:30}} next business day; subject to baseline volume data and Compliance sign-off on handling standards), escalates unworked breaches ({{SLA_Breached}}) visibly into the *Team Leader view (*{{P2P-4.2}}), and logs the declaration, alert timestamp, and SLA deadline in the append-only audit log ({{P2P-4.1}}).
+
+*Dependencies*
+P2P-1.2, P2P-3.1, P2P-4.1, Compliance SLA & vulnerability threshold sign-off
+
+*Priority*
+P1
+
+*Notes / assumptions*
+Routes to the existing representative queue with {{PRIORITY VULNERABILITY FLAG}} (no separate specialist team in Phase 1; bespoke vulnerability-handling workflow rules remain parked for Phase 2).",,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i00019:02,,,,,10008,C27YPORTAL-4,Routing and exception handling,To Do,09/Dec/26 12:09 PM
+P2P-3.1: Route excluded cohorts and fallout cases with context,C27YPORTAL-15,10019,Story,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,High,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 12:08 PM,09/Dec/26 4:59 PM,09/Dec/26 4:59 PM,,,0,"*User story*
+As a Collections Representative, I want excluded cohorts, mid-flow hold interceptions, broken promises, and portal fallout cases routed into my callback queue with pre-populated context, distinct reason codes, and the last portal step reached, so that I never pick up a blank case or force customers to repeat themselves.
+
+*Business value*
+Eliminates manual cross-checking across multiple systems and prevents shift hand-off leakage.
+
+*Acceptance criteria*
+
+* Routes pre-portal exclusions ({{Excluded_Cohort}}), IDV failures ({{IDV_Failure}}), ineligible plan submissions ({{Ineligible_Plan}}), mid-flow legal/complaint holds ({{Legal_Hold}}, {{Complaint_Hold}}), abandoned sessions ({{Incomplete_Session}}), and broken promises ({{Broken_P2P}}) into the representative queue with distinct reason codes matching the writing services character-for-character.
+* Each queued item displays customer identifier, overdue balance, distinct reason code, and exact last portal step reached (or prior commitment details for {{Broken_P2P}}).
+* Records routing timestamp and reason code in the append-only audit log ({{P2P-4.1}}).
+
+*Dependencies*
+P2P-1.1, P2P-4.1
+
+*Priority*
+P1
+
+*Notes / assumptions*
+All fallout and routing reason codes ({{Excluded_Cohort}}, {{IDV_Failure}}, {{Hardship_Vulnerability}}, {{Ineligible_Plan}}, {{Legal_Hold}}, {{Complaint_Hold}}, {{Incomplete_Session}}, {{Broken_P2P}}) are standardised across {{P2P-3.1}} and {{P2P-4.2}}.",,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i00019:04,,,,,10008,C27YPORTAL-4,Routing and exception handling,To Do,09/Dec/26 12:08 PM
+P2P-2.5: Confirm online commitment and update portal state,C27YPORTAL-14,10018,Story,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,High,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 12:06 PM,09/Dec/26 3:31 PM,09/Dec/26 3:31 PM,,,0,"h3. User story
+
+As an early-stage customer, when my Promise-to-Pay or instalment plan is accepted, I want clear on-screen confirmation so that I know my arrangement is active and recorded.
+
+h3. Business Value
+
+This issue closes the digital journey cleanly and helps prevent duplicate representative outreach. The confirmation must happen in a strict commit-then-confirm sequence after plan selection and validation.
+
+h3. Acceptance criteria
+
+* Display an on-screen confirmation reference, agreed payment date(s), and amount(s) only after {{P2P-2.3}} and {{P2P-2.4}} pass.
+* Record {{Commitment_Confirmed}} in the append-only audit log.
+* Update Live Portal Telemetry.
+* Trigger the instant digital receipt.
+* Queue the record for nightly legacy batch write-back.
+
+h3. Other information
+
+* Dependency: {{P2P-2.4}}
+* Priority: {{P1}}",,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i00019:09,,,,,10007,C27YPORTAL-3,Promise-to-pay / Payment-plan journey,To Do,09/Dec/26 12:06 PM
+P2P-2.4: Re-validate account hold status before confirmation,C27YPORTAL-13,10017,Story,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,High,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 12:06 PM,09/Dec/26 4:59 PM,09/Dec/26 5:00 PM,,,0,"h3. *User story*
+As a Senior Collections Team Leader, I want the portal to re-check live hold status immediately before confirming a commitment, so that any hardship, vulnerability, complaint, or legal hold placed since the nightly batch extract stops automated confirmation and routes to a representative.
+
+*Business value*
+Closes the 24-hour batch sync blind spot so newly flagged accounts never receive automated commitments, while keeping vulnerability caseload reporting separate from legal and complaint holds.
+
+*Acceptance criteria*
+
+* Immediately after passing {{P2P-2.3}} and before confirmation ({{P2P-2.5}}), checks whether a hardship, vulnerability, complaint, or legal hold has been placed since the nightly batch extract.
+* If no hold exists, the commitment proceeds to confirmation ({{P2P-2.5}}).
+* If a *hardship or vulnerability hold* is detected, automated confirmation is aborted, {{PRIORITY VULNERABILITY FLAG}} and reason code {{Hardship_Vulnerability}} are applied, the case routes to the *representative queue* with full session context, an immediate alert ({{Alert_Rep_TL_Queue}}) is sent to the on-duty Team Leader view, a {{PROPOSED}} within-2-business-hours priority callback SLA ({{Mon–Fri 08:30–17:00}}, excluding UK bank holidays; flags raised after {{17:00}} start the SLA clock at {{08:30}} next business day; subject to baseline volume data and Compliance sign-off) is applied, and any unworked item breaching the SLA flags as {{SLA_Breached}} and escalates visibly to the *Team Leader view (*{{P2P-4.2}}).
+* If a *legal or complaint hold* is detected, automated confirmation is aborted *without* applying {{PRIORITY VULNERABILITY FLAG}}; the case is tagged with its distinct reason code ({{Legal_Hold}} or {{Complaint_Hold}}) and routed immediately to the representative queue with full session context.
+
+*Dependencies*
+P2P-2.3, P2P-4.1
+
+*Priority*
+P1
+
+*Notes / assumptions*
+Mitigates stale nightly batch eligibility data between scheduled syncs; routes to the existing representative queue (no separate specialist team in Phase 1; bespoke vulnerability-handling rules parked for Phase 2).",,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i00019:0i,,,,,10007,C27YPORTAL-3,Promise-to-pay / Payment-plan journey,To Do,09/Dec/26 12:06 PM
+P2P-2.3: Validate commitment against Compliance affordability rules,C27YPORTAL-12,10016,Story,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,High,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 12:05 PM,09/Dec/26 3:31 PM,09/Dec/26 3:31 PM,,,0,"h3. User story
+
+As a Finance and Compliance Director, when an online Promise-to-Pay or instalment plan is submitted, I want it validated against approved affordability and term rules before confirmation so that customers are never locked into non-compliant arrangements.
+
+h3. Business Value
+
+This issue is about preventing unaffordable or non-compliant automated arrangements. It supports the business goal of reducing broken promises.
+
+h3. Acceptance criteria
+
+* Every submitted Promise-to-Pay date or instalment plan is evaluated against Compliance minimum payment, maximum duration, and balance rules.
+* Approved submissions proceed directly to pre-commit hold re-validation ({{P2P-2.4}}).
+* Submissions that fail affordability or plan rules are blocked from confirmation.
+* Failed submissions are logged with reason code {{Ineligible_Plan}}.
+* Failed submissions are routed to the representative queue with attempted terms and last step attached.
+* Hard launch is gated by Compliance sign-off.
+
+h3. Other information
+
+* Dependencies: {{P2P-2.1}}, {{P2P-2.2}}, Compliance rule threshold sign-off
+* Priority: {{P1}}",,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i00019:1,,,,,10007,C27YPORTAL-3,Promise-to-pay / Payment-plan journey,To Do,09/Dec/26 12:05 PM
+P2P-2.2: Select an automated installment payment plan,C27YPORTAL-11,10015,Story,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,High,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 12:04 PM,09/Dec/26 12:05 PM,09/Dec/26 3:31 PM,,,0,"h3. User story
+
+As a verified early-stage customer unable to pay in a lump sum, I want to choose from automated instalment plan options with clear dates and amounts, so that I can set up an affordable repayment schedule online.
+
+h3. Context
+
+This issue is about increasing self-service completion for customers who need structured instalments. It depends on P2P-1.2.
+
+h3. Acceptance criteria
+
+* The portal presents structured instalment frequencies and durations calculated against the customer's overdue balance.
+* The customer can review instalment count, individual instalment amounts, and scheduled dates before submitting.
+* Submitting a plan sends the selection to Compliance rule validation ({{P2P-2.3}}) before any confirmation is issued.
+* Compliance sign-off on automated instalment rules is required before customer launch.
+
+h3. Other information
+
+* Business value: Increases self-service completion for customers who need structured instalments.
+* Priority: P1",,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i00019:2,,,,,10007,C27YPORTAL-3,Promise-to-pay / Payment-plan journey,To Do,09/Dec/26 12:04 PM
+P2P-2.1: Select an online Promise-to-Pay date,C27YPORTAL-10,10014,Story,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,High,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 12:03 PM,09/Dec/26 12:03 PM,09/Dec/26 12:03 PM,,,0,"h3. User story
+
+As a verified early-stage customer, when I want to pay my overdue balance in full online, I want to select a future Promise-to-Pay date so that I can commit to a clear repayment date without speaking to a collector.
+
+h3. Context
+
+This issue is about capturing self-service repayment commitments. It reduces manual re-keying by staff.
+
+h3. Acceptance criteria
+
+* The customer can select a valid Promise-to-Pay date within Compliance-approved maximum days-to-pay limits.
+* Submitting a date sends the selection to Compliance rule validation ({{P2P-2.3}}) before any confirmation is issued.
+* If a chosen date falls outside permitted limits, the portal states the allowed window clearly and prompts re-selection or representative support.
+
+h3. Other information
+
+* Dependency: {{P2P-1.2}}
+* Priority: {{P1}}
+* This captures payment promise commitment only.
+* Online card or partial payment processing is deferred to Phase 2.",,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i00019:4,,,,,10007,C27YPORTAL-3,Promise-to-pay / Payment-plan journey,To Do,09/Dec/26 12:03 PM
+P2P-1.2: View overdue balance and payment options,C27YPORTAL-9,10013,Story,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,High,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 12:00 PM,09/Dec/26 3:29 PM,09/Dec/26 3:28 PM,,,0,"h3. User story
+
+As a verified early-stage customer, when I pass identity verification, I want to view my current overdue balance, due date, and eligible repayment options in one screen so that I can decide how to resolve my arrears without calling a representative.
+
+h3. Business Value
+
+This is a mandatory portal landing screen, not a standalone feature. It is intended to reduce repeat inbound balance-check calls and help customers act immediately.
+
+h3. Acceptance criteria
+
+* Displays the current overdue balance, original due date, account reference, and eligible self-service options immediately upon passing identity verification.
+* Eligible self-service options are:
+** Single Promise-to-Pay date
+** Instalment plan
+* Provides a visible option at all times to declare financial hardship, vulnerability, or request human support.
+* Records the balance-view event and timestamp in the append-only audit log.
+
+h3. Other information
+
+* Dependencies: P2P-1.1, P2P-1.3
+* Priority: P1",,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i00019:9,,,,,10006,C27YPORTAL-2,Account visibility,To Do,09/Dec/26 12:00 PM
+P2P-1.3: Verify customer identity before portal access,C27YPORTAL-8,10012,Story,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,High,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 11:58 AM,09/Dec/26 12:00 PM,09/Dec/26 3:28 PM,,,0,"h3. User story
+
+As an early-stage customer, when I access the portal, I want to verify my identity securely before viewing my overdue balance or payment options so that my account data is protected from unauthorised access.
+
+h3. Business Value
+
+This issue prevents unauthorised data exposure and supports Finance and Compliance security rules. It involves external identity verification and a legacy customer attribute lookup.
+
+h3. Acceptance criteria
+
+* Customers must pass full identity verification before any overdue balance, arrears, or plan terms are shown.
+* Verification must include:
+** matching legacy customer attributes
+** external verification checks
+* Passing verification grants single-session access to the balance view.
+* Passing verification records {{IDV_Passed}} in the append-only audit log.
+* Failing verification blocks account data access.
+* Failing verification shows a clear fallback message with representative contact options.
+* Failing verification routes the case to a representative with:
+** reason code {{IDV_Failure}}
+** the last portal step reached
+
+h3. Other information
+
+* Dependencies: P2P-1.1, External IDV provider & legacy attributes
+* Priority: P1
+* This is a high-complexity build item due to external verification integration and a 20-year-old legacy attribute lookup.
+* Multi-attempt IDV retry loops are parked for Phase 2.",,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i00019:i,,,,,10005,C27YPORTAL-1,Access and verification,To Do,09/Dec/26 11:58 AM
+P2P-1.1: Filter eligible early-stage accounts,C27YPORTAL-7,10011,Story,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,High,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 11:43 AM,09/Dec/26 3:28 PM,09/Dec/26 3:28 PM,,,0,"h3. User story
+
+As a Collections Operations Lead, when reviewing early-stage accounts, I want only straightforward low-risk accounts to be marked eligible for portal invitations so that high-risk, high-balance, hardship, vulnerability, complaints, legal, and late-stage accounts never enter self-service.
+
+h3. Business Value
+
+This issue protects vulnerable and complex customers under Duty of Care. It also isolates eligible self-service accounts.
+
+h3. Acceptance criteria
+
+* Only accounts matching {{delinquency_stage = early}} and {{risk_flag = N}} are marked eligible for portal access.
+* Accounts with high-balance specialist, hardship, vulnerability, complaints, and legal flags are excluded from portal access.
+* Excluded accounts are blocked from portal access and routed to the representative queue with reason code {{Excluded_Cohort}}.
+* Each eligibility decision is recorded in the append-only audit log without overwriting legacy case history.
+
+h3. Other information
+
+* Dependencies: None.
+* Priority: P1.
+* Assumes the legacy core system supports a scheduled nightly (24-hour) batch extract; requires technical verification.",,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i0001a:,,,,,10005,C27YPORTAL-1,Access and verification,To Do,09/Dec/26 11:43 AM
+Promise-to-pay / Payment-plan journey,C27YPORTAL-3,10007,Epic,To Do,C27YPORTAL,c27- Yasmin - smart recovery portal,software,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,Medium,,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,09/Dec/26 11:18 AM,09/Dec/26 11:18 AM,,,,0,,,Yasmin Ali,712020:25905701-7286-4d37-b9a3-e5ff2ce3c051,,,,,,,,,{},,0|i0001b:,,,,,,,,To Do,09/Dec/26 11:18 AM

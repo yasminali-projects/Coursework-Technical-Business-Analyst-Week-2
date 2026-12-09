@@ -1,0 +1,814 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_SmartRecovery_ToBe_Locked" targetNamespace="http://smartrecovery.example.com/bpmn/to-be-locked" exporter="Camunda Modeler" exporterVersion="5.54.0">
+  <bpmn:collaboration id="Collaboration_SmartRecovery_ToBe">
+    <bpmn:participant id="Participant_SmartRecovery" name="Smart-Recovery Debt Recovery — Phase 1 To-Be Workflow (Final Signed-Off Baseline — Tasks 1, 2 &#38; 3)" processRef="Process_SmartRecovery_ToBe" />
+    <bpmn:textAnnotation id="Annotation_IDV_External">
+      <bpmn:text>[EXTERNAL DEPENDENCY &amp; PHASE 1 BOUNDARY] Full IDV calls external provider + legacy attributes (single pass/fail; repeat IDV loops &amp; vulnerability rules deferred to Phase 2 per Gareth).</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_IDV_External" sourceRef="Task_Portal_VerifyIDV" targetRef="Annotation_IDV_External" />
+    <bpmn:textAnnotation id="Annotation_Outcome_1">
+      <bpmn:text>[OUTCOME 1 — Faster Next Action &amp; Fewer Calls | Stories: P2P-1.1, P2P-1.2] Automated reminders (£51.8k Yr 1 cost; 7.6-mo payback) + Portal Balance View cut repeat balance calls (up to 3x in As-Is) and drive 40%+ assumed self-service uptake. Fixes [PP-01] Customer Friction.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Outcome_1" sourceRef="Task_Portal_SendReminders" targetRef="Annotation_Outcome_1" />
+    <bpmn:textAnnotation id="Annotation_Outcome_2">
+      <bpmn:text>[OUTCOME 2 — Reduced Admin &amp; High ROI | Stories: P2P-2.1, P2P-2.2] Self-service P2P &amp; Plan selection captures £2.50M risk-weighted Yr 1 cash uplift (+503.4% Conservative ROI) without manual re-keying across 3 sources (20.4% logged activity / 333.1 hrs in As-Is). Fixes [PP-03] &amp; [PP-06].</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Outcome_2" sourceRef="Task_Cust_SelectPlan" targetRef="Annotation_Outcome_2" />
+    <bpmn:textAnnotation id="Annotation_Outcome_3">
+      <bpmn:text>[OUTCOME 3 — Follow-Up Consistency &amp; Compliance | Stories: P2P-3.1, P2P-3.2, P2P-3.3] Pre-commit re-validation, append-only audit log, 24h reminder, priority Vulnerability flag, and context-rich rep routing (reason, last step, broken P2P prior commitment) stop shift leakage (14.6% missing dates; 19.5% awaiting follow-up). Fixes [PP-02] &amp; [PP-04].</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Outcome_3" sourceRef="Task_Portal_ConfirmLog" targetRef="Annotation_Outcome_3" />
+    <bpmn:textAnnotation id="Annotation_Outcome_4">
+      <bpmn:text>[OUTCOME 4 — Honest-Cadence Reporting &amp; Closed-Loop Rep Audit | Stories: P2P-4.1, P2P-4.2, P2P-4.3] Queue View separates Live Portal Telemetry (P2P/plans, fallout codes, portal aging) from Nightly-Lagged Metrics (batch aging, P2P fulfilment, channel split), surfaces stacked-risk cases for Team Leader review, and writes callback outcomes back to the audit log. Fixes [PP-05].</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Outcome_4" sourceRef="Task_Rep_QueueView" targetRef="Annotation_Outcome_4" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_SmartRecovery_ToBe" name="Smart-Recovery Phase 1 To-Be Process" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_ToBe">
+      <bpmn:lane id="Lane_Customer" name="Customer">
+        <bpmn:flowNodeRef>Task_Cust_OpenLink</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Cust_SubmitIDV</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Cust_IDVFailed</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Cust_ReviewBalance</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Cust_Action</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Cust_SelectPlan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Timer_Cust_Abandon24h</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Cust_Abandoned</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Cust_Confirmed</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Cust_TriggerSupport</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Cust_Escalated</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Portal" name="Smart-Recovery Portal (Nightly 24h Batch Sync — Assumed)">
+        <bpmn:flowNodeRef>StartEvent_BatchTrigger</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Portal_BatchExtract</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Portal_Eligible</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Portal_LogExcluded</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Portal_SendReminders</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Portal_VerifyIDV</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Portal_IDVPassed</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Portal_LogIDVFail</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Portal_CheckPlanRules</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Portal_PlanEligible</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Portal_RevalidateStatus</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Portal_StatusClean</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Portal_ConfirmLog</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Portal_NightlyWriteback</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Timer_Portal_P2PDueCheck</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Portal_P2PFulfilled</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Portal_MarkFulfilled</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Portal_P2PFulfilled</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Portal_SendAbandonRem</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Cust_Returns</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Portal_LogAbandoned</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Portal_RouteToRep</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Portal_FlagVulnerability</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Representative" name="Collector Representative &#38; Team Leader (Gareth)">
+        <bpmn:flowNodeRef>Task_Rep_QueueView</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Rep_ComplexEscalation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Rep_FlagManagerReview</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Rep_ReviewContext</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Rep_LogOutcome</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Rep_CaseState</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Rep_Handled</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_BatchTrigger" name="Nightly Batch Trigger (24h Assumed)">
+      <bpmn:outgoing>Flow_Start_To_Extract</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Task_Portal_BatchExtract" name="Extract &#38; Filter Cohort (delinquency_stage=early &#38; risk_flag=N)">
+      <bpmn:incoming>Flow_Start_To_Extract</bpmn:incoming>
+      <bpmn:outgoing>Flow_Extract_To_EligibleGw</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_Portal_Eligible" name="Eligible Cohort?">
+      <bpmn:incoming>Flow_Extract_To_EligibleGw</bpmn:incoming>
+      <bpmn:outgoing>Flow_Eligible_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Eligible_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_Portal_LogExcluded" name="Log Reason: Excluded_Cohort (Audit Log)">
+      <bpmn:incoming>Flow_Eligible_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_Excluded_To_RouteRep</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="Task_Portal_SendReminders" name="Send SMS/Email Portal Link &#38; Audit Log">
+      <bpmn:incoming>Flow_Eligible_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_Rem_To_Open</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:userTask id="Task_Cust_OpenLink" name="Open Portal Link">
+      <bpmn:incoming>Flow_Rem_To_Open</bpmn:incoming>
+      <bpmn:outgoing>Flow_Open_To_SubmitIDV</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Cust_SubmitIDV" name="Enter Full IDV Details">
+      <bpmn:incoming>Flow_Open_To_SubmitIDV</bpmn:incoming>
+      <bpmn:outgoing>Flow_SubmitIDV_To_Verify</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_Portal_VerifyIDV" name="Validate Full IDV (External + Legacy) &#38; Log">
+      <bpmn:incoming>Flow_SubmitIDV_To_Verify</bpmn:incoming>
+      <bpmn:outgoing>Flow_Verify_To_IDVGw</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_Portal_IDVPassed" name="IDV Passed?">
+      <bpmn:incoming>Flow_Verify_To_IDVGw</bpmn:incoming>
+      <bpmn:outgoing>Flow_IDV_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_IDV_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_Portal_LogIDVFail" name="Lock Access, Fallback Msg &#38; Log IDV_Failure + Step">
+      <bpmn:incoming>Flow_IDV_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_IDVFail_To_EndCust</bpmn:outgoing>
+      <bpmn:outgoing>Flow_IDVFail_To_RouteRep</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_Cust_IDVFailed" name="End: IDV Failed">
+      <bpmn:incoming>Flow_IDVFail_To_EndCust</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Task_Cust_ReviewBalance" name="View Overdue Balance &#38; Options">
+      <bpmn:incoming>Flow_IDV_Yes</bpmn:incoming>
+      <bpmn:incoming>Flow_Returns_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_Review_To_ActionGw</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Cust_Action" name="Customer Action?">
+      <bpmn:incoming>Flow_Review_To_ActionGw</bpmn:incoming>
+      <bpmn:outgoing>Flow_Action_SelectPlan</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Action_Support</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Action_Abandon</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:intermediateCatchEvent id="Timer_Cust_Abandon24h" name="24h Inactive">
+      <bpmn:incoming>Flow_Action_Abandon</bpmn:incoming>
+      <bpmn:outgoing>Flow_Timer_To_AbandonRem</bpmn:outgoing>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sendTask id="Task_Portal_SendAbandonRem" name="Retain Session &#38; Send 1 Reminder">
+      <bpmn:incoming>Flow_Timer_To_AbandonRem</bpmn:incoming>
+      <bpmn:outgoing>Flow_AbandonRem_To_ReturnGw</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:exclusiveGateway id="Gateway_Cust_Returns" name="Resumes?">
+      <bpmn:incoming>Flow_AbandonRem_To_ReturnGw</bpmn:incoming>
+      <bpmn:outgoing>Flow_Returns_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Returns_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_Portal_LogAbandoned" name="Log Incomplete_Session + Last Step Reached">
+      <bpmn:incoming>Flow_Returns_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_Abandon_To_EndCust</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Abandon_To_Obs</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_Cust_Abandoned" name="End: Abandoned">
+      <bpmn:incoming>Flow_Abandon_To_EndCust</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Task_Cust_SelectPlan" name="Select P2P Date or Instalment Plan">
+      <bpmn:incoming>Flow_Action_SelectPlan</bpmn:incoming>
+      <bpmn:outgoing>Flow_Select_To_CheckRules</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:businessRuleTask id="Task_Portal_CheckPlanRules" name="Validate Compliance Affordability Rules">
+      <bpmn:incoming>Flow_Select_To_CheckRules</bpmn:incoming>
+      <bpmn:outgoing>Flow_Rules_To_PlanGw</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:exclusiveGateway id="Gateway_Portal_PlanEligible" name="Plan Eligible?">
+      <bpmn:incoming>Flow_Rules_To_PlanGw</bpmn:incoming>
+      <bpmn:outgoing>Flow_Plan_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Plan_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_Portal_RevalidateStatus" name="Pre-Commit Status Re-Validation (Mid-Flow Hold Check)">
+      <bpmn:incoming>Flow_Plan_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_Reval_To_StatusGw</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_Portal_StatusClean" name="Still Eligible?">
+      <bpmn:incoming>Flow_Reval_To_StatusGw</bpmn:incoming>
+      <bpmn:outgoing>Flow_Status_Clean</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Status_Blocked</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_Portal_ConfirmLog" name="Confirm P2P/Plan, Send Receipt, Audit Log &#38; Queue Write-Back">
+      <bpmn:incoming>Flow_Status_Clean</bpmn:incoming>
+      <bpmn:outgoing>Flow_Confirm_To_EndCust</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Confirm_To_NightlySync</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Confirm_To_Observability</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_Cust_Confirmed" name="End: P2P / Plan Confirmed">
+      <bpmn:incoming>Flow_Confirm_To_EndCust</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_Portal_NightlyWriteback" name="Nightly Batch Legacy Write-Back (Suppress Dupes)">
+      <bpmn:incoming>Flow_Confirm_To_NightlySync</bpmn:incoming>
+      <bpmn:outgoing>Flow_Writeback_To_DueTimer</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateCatchEvent id="Timer_Portal_P2PDueCheck" name="P2P Due Date Reached">
+      <bpmn:incoming>Flow_Writeback_To_DueTimer</bpmn:incoming>
+      <bpmn:outgoing>Flow_DueTimer_To_FulfilledGw</bpmn:outgoing>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gateway_Portal_P2PFulfilled" name="Paid in Batch?">
+      <bpmn:incoming>Flow_DueTimer_To_FulfilledGw</bpmn:incoming>
+      <bpmn:outgoing>Flow_P2P_Paid</bpmn:outgoing>
+      <bpmn:outgoing>Flow_P2P_Broken</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_Portal_MarkFulfilled" name="Log Commitment_Fulfilled &#38; Update Channel Split">
+      <bpmn:incoming>Flow_P2P_Paid</bpmn:incoming>
+      <bpmn:outgoing>Flow_Fulfilled_To_End</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Fulfilled_To_Obs</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_Portal_P2PFulfilled" name="End: Fulfilled">
+      <bpmn:incoming>Flow_Fulfilled_To_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_Portal_RouteToRep" name="Route to Rep Queue (Reason Code, Last Step, Vuln Flag, Prior P2P)">
+      <bpmn:incoming>Flow_IDVFail_To_RouteRep</bpmn:incoming>
+      <bpmn:incoming>Flow_Plan_No</bpmn:incoming>
+      <bpmn:incoming>Flow_P2P_Broken</bpmn:incoming>
+      <bpmn:incoming>Flow_CaseState_StillOpen</bpmn:incoming>
+      <bpmn:incoming>Flow_0s0g1ts</bpmn:incoming>
+      <bpmn:outgoing>Flow_Route_To_Observability</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Route_To_ComplexGw</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_Rep_ComplexEscalation" name="Stacked-Risk / Unexpected Complexity?">
+      <bpmn:incoming>Flow_Route_To_ComplexGw</bpmn:incoming>
+      <bpmn:outgoing>Flow_Complex_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Complex_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_Rep_FlagManagerReview" name="Surface in Team Leader View (In-Queue Manager Intervention Flag)">
+      <bpmn:incoming>Flow_Complex_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_ManagerFlag_To_Review</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_Rep_QueueView" name="Monitor Queue View (Live: P2P/Plans, Fallout Codes, Portal Aging, TL Escalations | Lagged: Batch Aging, Fulfilment, Channel Split)">
+      <bpmn:incoming>Flow_Confirm_To_Observability</bpmn:incoming>
+      <bpmn:incoming>Flow_Fulfilled_To_Obs</bpmn:incoming>
+      <bpmn:incoming>Flow_Abandon_To_Obs</bpmn:incoming>
+      <bpmn:incoming>Flow_Route_To_Observability</bpmn:incoming>
+      <bpmn:incoming>Flow_Outcome_To_Obs</bpmn:incoming>
+      <bpmn:outgoing>Flow_Obs_To_RepReview</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Rep_ReviewContext" name="Review Pre-Populated Context &#38; Execute Callback / TL Intervention">
+      <bpmn:incoming>Flow_Complex_No</bpmn:incoming>
+      <bpmn:incoming>Flow_ManagerFlag_To_Review</bpmn:incoming>
+      <bpmn:incoming>Flow_Obs_To_RepReview</bpmn:incoming>
+      <bpmn:outgoing>Flow_RepReview_To_LogOutcome</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_Rep_LogOutcome" name="Write Callback Outcome Code &#38; Case-State Change to Append-Only Audit Log &#38; Queue State">
+      <bpmn:incoming>Flow_RepReview_To_LogOutcome</bpmn:incoming>
+      <bpmn:outgoing>Flow_Outcome_To_StateGw</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Outcome_To_Obs</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_Rep_CaseState" name="Case State After Call?">
+      <bpmn:incoming>Flow_Outcome_To_StateGw</bpmn:incoming>
+      <bpmn:outgoing>Flow_CaseState_Closed</bpmn:outgoing>
+      <bpmn:outgoing>Flow_CaseState_StillOpen</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EndEvent_Rep_Handled" name="End: Rep Case Closed / New Commitment Logged">
+      <bpmn:incoming>Flow_CaseState_Closed</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Start_To_Extract" sourceRef="StartEvent_BatchTrigger" targetRef="Task_Portal_BatchExtract" />
+    <bpmn:sequenceFlow id="Flow_Extract_To_EligibleGw" sourceRef="Task_Portal_BatchExtract" targetRef="Gateway_Portal_Eligible" />
+    <bpmn:sequenceFlow id="Flow_Eligible_Yes" name="Yes" sourceRef="Gateway_Portal_Eligible" targetRef="Task_Portal_SendReminders" />
+    <bpmn:sequenceFlow id="Flow_Eligible_No" name="No" sourceRef="Gateway_Portal_Eligible" targetRef="Task_Portal_LogExcluded" />
+    <bpmn:sequenceFlow id="Flow_Excluded_To_RouteRep" sourceRef="Task_Portal_LogExcluded" targetRef="Task_Portal_FlagVulnerability" />
+    <bpmn:sequenceFlow id="Flow_Rem_To_Open" sourceRef="Task_Portal_SendReminders" targetRef="Task_Cust_OpenLink" />
+    <bpmn:sequenceFlow id="Flow_Open_To_SubmitIDV" sourceRef="Task_Cust_OpenLink" targetRef="Task_Cust_SubmitIDV" />
+    <bpmn:sequenceFlow id="Flow_SubmitIDV_To_Verify" sourceRef="Task_Cust_SubmitIDV" targetRef="Task_Portal_VerifyIDV" />
+    <bpmn:sequenceFlow id="Flow_Verify_To_IDVGw" sourceRef="Task_Portal_VerifyIDV" targetRef="Gateway_Portal_IDVPassed" />
+    <bpmn:sequenceFlow id="Flow_IDV_Yes" name="Yes" sourceRef="Gateway_Portal_IDVPassed" targetRef="Task_Cust_ReviewBalance" />
+    <bpmn:sequenceFlow id="Flow_IDV_No" name="No" sourceRef="Gateway_Portal_IDVPassed" targetRef="Task_Portal_LogIDVFail" />
+    <bpmn:sequenceFlow id="Flow_IDVFail_To_EndCust" sourceRef="Task_Portal_LogIDVFail" targetRef="EndEvent_Cust_IDVFailed" />
+    <bpmn:sequenceFlow id="Flow_IDVFail_To_RouteRep" sourceRef="Task_Portal_LogIDVFail" targetRef="Task_Portal_RouteToRep" />
+    <bpmn:sequenceFlow id="Flow_Review_To_ActionGw" sourceRef="Task_Cust_ReviewBalance" targetRef="Gateway_Cust_Action" />
+    <bpmn:sequenceFlow id="Flow_Action_SelectPlan" name="Select P2P / Plan" sourceRef="Gateway_Cust_Action" targetRef="Task_Cust_SelectPlan" />
+    <bpmn:sequenceFlow id="Flow_Action_Support" name="Hardship / Vuln" sourceRef="Gateway_Cust_Action" targetRef="Task_Cust_TriggerSupport" />
+    <bpmn:sequenceFlow id="Flow_Action_Abandon" name="Abandon" sourceRef="Gateway_Cust_Action" targetRef="Timer_Cust_Abandon24h" />
+    <bpmn:sequenceFlow id="Flow_Support_To_EndCust" name="Customer Ends" sourceRef="Task_Cust_TriggerSupport" targetRef="EndEvent_Cust_Escalated" />
+    <bpmn:sequenceFlow id="Flow_Support_To_FlagVuln" name="Escalate to Rep Queue" sourceRef="Task_Cust_TriggerSupport" targetRef="Task_Portal_FlagVulnerability" />
+    <bpmn:sequenceFlow id="Flow_Timer_To_AbandonRem" sourceRef="Timer_Cust_Abandon24h" targetRef="Task_Portal_SendAbandonRem" />
+    <bpmn:sequenceFlow id="Flow_AbandonRem_To_ReturnGw" sourceRef="Task_Portal_SendAbandonRem" targetRef="Gateway_Cust_Returns" />
+    <bpmn:sequenceFlow id="Flow_Returns_Yes" name="Yes" sourceRef="Gateway_Cust_Returns" targetRef="Task_Cust_ReviewBalance" />
+    <bpmn:sequenceFlow id="Flow_Returns_No" name="No" sourceRef="Gateway_Cust_Returns" targetRef="Task_Portal_LogAbandoned" />
+    <bpmn:sequenceFlow id="Flow_Abandon_To_EndCust" sourceRef="Task_Portal_LogAbandoned" targetRef="EndEvent_Cust_Abandoned" />
+    <bpmn:sequenceFlow id="Flow_Abandon_To_Obs" sourceRef="Task_Portal_LogAbandoned" targetRef="Task_Rep_QueueView" />
+    <bpmn:sequenceFlow id="Flow_Select_To_CheckRules" sourceRef="Task_Cust_SelectPlan" targetRef="Task_Portal_CheckPlanRules" />
+    <bpmn:sequenceFlow id="Flow_Rules_To_PlanGw" sourceRef="Task_Portal_CheckPlanRules" targetRef="Gateway_Portal_PlanEligible" />
+    <bpmn:sequenceFlow id="Flow_Plan_Yes" name="Yes" sourceRef="Gateway_Portal_PlanEligible" targetRef="Task_Portal_RevalidateStatus" />
+    <bpmn:sequenceFlow id="Flow_Plan_No" name="No" sourceRef="Gateway_Portal_PlanEligible" targetRef="Task_Portal_RouteToRep" />
+    <bpmn:sequenceFlow id="Flow_Reval_To_StatusGw" sourceRef="Task_Portal_RevalidateStatus" targetRef="Gateway_Portal_StatusClean" />
+    <bpmn:sequenceFlow id="Flow_Status_Clean" name="Yes" sourceRef="Gateway_Portal_StatusClean" targetRef="Task_Portal_ConfirmLog" />
+    <bpmn:sequenceFlow id="Flow_Status_Blocked" name="No (Hold)" sourceRef="Gateway_Portal_StatusClean" targetRef="Task_Portal_FlagVulnerability" />
+    <bpmn:sequenceFlow id="Flow_Confirm_To_EndCust" sourceRef="Task_Portal_ConfirmLog" targetRef="EndEvent_Cust_Confirmed" />
+    <bpmn:sequenceFlow id="Flow_Confirm_To_NightlySync" sourceRef="Task_Portal_ConfirmLog" targetRef="Task_Portal_NightlyWriteback" />
+    <bpmn:sequenceFlow id="Flow_Confirm_To_Observability" sourceRef="Task_Portal_ConfirmLog" targetRef="Task_Rep_QueueView" />
+    <bpmn:sequenceFlow id="Flow_Writeback_To_DueTimer" sourceRef="Task_Portal_NightlyWriteback" targetRef="Timer_Portal_P2PDueCheck" />
+    <bpmn:sequenceFlow id="Flow_DueTimer_To_FulfilledGw" sourceRef="Timer_Portal_P2PDueCheck" targetRef="Gateway_Portal_P2PFulfilled" />
+    <bpmn:sequenceFlow id="Flow_P2P_Paid" name="Yes" sourceRef="Gateway_Portal_P2PFulfilled" targetRef="Task_Portal_MarkFulfilled" />
+    <bpmn:sequenceFlow id="Flow_P2P_Broken" name="No (Broken P2P -&#62; Re-Enter Queue)" sourceRef="Gateway_Portal_P2PFulfilled" targetRef="Task_Portal_RouteToRep" />
+    <bpmn:sequenceFlow id="Flow_Fulfilled_To_End" sourceRef="Task_Portal_MarkFulfilled" targetRef="EndEvent_Portal_P2PFulfilled" />
+    <bpmn:sequenceFlow id="Flow_Fulfilled_To_Obs" sourceRef="Task_Portal_MarkFulfilled" targetRef="Task_Rep_QueueView" />
+    <bpmn:sequenceFlow id="Flow_Route_To_Observability" sourceRef="Task_Portal_RouteToRep" targetRef="Task_Rep_QueueView" />
+    <bpmn:sequenceFlow id="Flow_Route_To_ComplexGw" sourceRef="Task_Portal_RouteToRep" targetRef="Gateway_Rep_ComplexEscalation" />
+    <bpmn:sequenceFlow id="Flow_Complex_Yes" name="Yes (Manager Review)" sourceRef="Gateway_Rep_ComplexEscalation" targetRef="Task_Rep_FlagManagerReview" />
+    <bpmn:sequenceFlow id="Flow_Complex_No" name="No (Standard Rep)" sourceRef="Gateway_Rep_ComplexEscalation" targetRef="Task_Rep_ReviewContext" />
+    <bpmn:sequenceFlow id="Flow_ManagerFlag_To_Review" sourceRef="Task_Rep_FlagManagerReview" targetRef="Task_Rep_ReviewContext" />
+    <bpmn:sequenceFlow id="Flow_Obs_To_RepReview" sourceRef="Task_Rep_QueueView" targetRef="Task_Rep_ReviewContext" />
+    <bpmn:sequenceFlow id="Flow_RepReview_To_LogOutcome" sourceRef="Task_Rep_ReviewContext" targetRef="Task_Rep_LogOutcome" />
+    <bpmn:sequenceFlow id="Flow_Outcome_To_Obs" sourceRef="Task_Rep_LogOutcome" targetRef="Task_Rep_QueueView" />
+    <bpmn:sequenceFlow id="Flow_Outcome_To_StateGw" sourceRef="Task_Rep_LogOutcome" targetRef="Gateway_Rep_CaseState" />
+    <bpmn:sequenceFlow id="Flow_CaseState_Closed" name="Resolved / New Commitment" sourceRef="Gateway_Rep_CaseState" targetRef="EndEvent_Rep_Handled" />
+    <bpmn:sequenceFlow id="Flow_CaseState_StillOpen" name="Still Open (Re-Queue)" sourceRef="Gateway_Rep_CaseState" targetRef="Task_Portal_RouteToRep" />
+    <bpmn:userTask id="Task_Cust_TriggerSupport" name="Declare Hardship / Vulnerability / Support">
+      <bpmn:incoming>Flow_Action_Support</bpmn:incoming>
+      <bpmn:outgoing>Flow_Support_To_EndCust</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Support_To_FlagVuln</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EndEvent_Cust_Escalated" name="End: Customer Portal Session Closed (Escalated)">
+      <bpmn:incoming>Flow_Support_To_EndCust</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0s0g1ts" sourceRef="Task_Portal_FlagVulnerability" targetRef="Task_Portal_RouteToRep" />
+    <bpmn:serviceTask id="Task_Portal_FlagVulnerability" name="Set PRIORITY VULNERABILITY FLAG + Reason: Hardship_Vulnerability &#38; Log Step">
+      <bpmn:incoming>Flow_Support_To_FlagVuln</bpmn:incoming>
+      <bpmn:incoming>Flow_Status_Blocked</bpmn:incoming>
+      <bpmn:incoming>Flow_Excluded_To_RouteRep</bpmn:incoming>
+      <bpmn:outgoing>Flow_0s0g1ts</bpmn:outgoing>
+    </bpmn:serviceTask>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_SmartRecovery_ToBe">
+    <bpmndi:BPMNPlane id="BPMNPlane_SmartRecovery_ToBe" bpmnElement="Collaboration_SmartRecovery_ToBe">
+      <bpmndi:BPMNShape id="Participant_SmartRecovery_di" bpmnElement="Participant_SmartRecovery" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="3380" height="1230" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Representative_di" bpmnElement="Lane_Representative" isHorizontal="true">
+        <dc:Bounds x="190" y="870" width="3350" height="440" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Portal_di" bpmnElement="Lane_Portal" isHorizontal="true">
+        <dc:Bounds x="190" y="410" width="3350" height="460" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Customer_di" bpmnElement="Lane_Customer" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="3350" height="330" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_BatchTrigger_di" bpmnElement="StartEvent_BatchTrigger">
+        <dc:Bounds x="242" y="572" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="215" y="615" width="90" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Portal_BatchExtract_di" bpmnElement="Task_Portal_BatchExtract">
+        <dc:Bounds x="330" y="545" width="180" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Portal_Eligible_di" bpmnElement="Gateway_Portal_Eligible" isMarkerVisible="true">
+        <dc:Bounds x="565" y="565" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="550" y="535" width="80" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Portal_LogExcluded_di" bpmnElement="Task_Portal_LogExcluded">
+        <dc:Bounds x="510" y="735" width="160" height="85" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Portal_SendReminders_di" bpmnElement="Task_Portal_SendReminders">
+        <dc:Bounds x="680" y="545" width="165" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Cust_OpenLink_di" bpmnElement="Task_Cust_OpenLink">
+        <dc:Bounds x="685" y="210" width="155" height="85" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Cust_SubmitIDV_di" bpmnElement="Task_Cust_SubmitIDV">
+        <dc:Bounds x="915" y="210" width="165" height="85" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Portal_VerifyIDV_di" bpmnElement="Task_Portal_VerifyIDV">
+        <dc:Bounds x="910" y="545" width="175" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Portal_IDVPassed_di" bpmnElement="Gateway_Portal_IDVPassed" isMarkerVisible="true">
+        <dc:Bounds x="1145" y="565" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1138" y="622" width="64" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Portal_LogIDVFail_di" bpmnElement="Task_Portal_LogIDVFail">
+        <dc:Bounds x="1250" y="445" width="175" height="85" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Cust_IDVFailed_di" bpmnElement="EndEvent_Cust_IDVFailed">
+        <dc:Bounds x="1319" y="132" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1297" y="102" width="80" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Cust_ReviewBalance_di" bpmnElement="Task_Cust_ReviewBalance">
+        <dc:Bounds x="1380" y="210" width="165" height="85" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Cust_Action_di" bpmnElement="Gateway_Cust_Action" isMarkerVisible="true">
+        <dc:Bounds x="1595" y="227" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1558" y="202" width="124" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timer_Cust_Abandon24h_di" bpmnElement="Timer_Cust_Abandon24h">
+        <dc:Bounds x="2672" y="132" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2658" y="102" width="64" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Portal_SendAbandonRem_di" bpmnElement="Task_Portal_SendAbandonRem">
+        <dc:Bounds x="2610" y="430" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Cust_Returns_di" bpmnElement="Gateway_Cust_Returns" isMarkerVisible="true">
+        <dc:Bounds x="2825" y="445" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2822" y="505" width="56" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Portal_LogAbandoned_di" bpmnElement="Task_Portal_LogAbandoned">
+        <dc:Bounds x="2935" y="430" width="175" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Cust_Abandoned_di" bpmnElement="EndEvent_Cust_Abandoned">
+        <dc:Bounds x="3004" y="234" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2980" y="202" width="84" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Cust_SelectPlan_di" bpmnElement="Task_Cust_SelectPlan">
+        <dc:Bounds x="1690" y="210" width="165" height="85" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Portal_CheckPlanRules_di" bpmnElement="Task_Portal_CheckPlanRules">
+        <dc:Bounds x="1690" y="545" width="165" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Portal_PlanEligible_di" bpmnElement="Gateway_Portal_PlanEligible" isMarkerVisible="true">
+        <dc:Bounds x="1915" y="565" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1905" y="535" width="70" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Portal_RevalidateStatus_di" bpmnElement="Task_Portal_RevalidateStatus">
+        <dc:Bounds x="2025" y="545" width="175" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Portal_StatusClean_di" bpmnElement="Gateway_Portal_StatusClean" isMarkerVisible="true">
+        <dc:Bounds x="2255" y="565" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2245" y="535" width="70" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Portal_ConfirmLog_di" bpmnElement="Task_Portal_ConfirmLog">
+        <dc:Bounds x="2365" y="545" width="185" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Cust_Confirmed_di" bpmnElement="EndEvent_Cust_Confirmed">
+        <dc:Bounds x="2439" y="234" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2412" y="192" width="90" height="35" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Portal_NightlyWriteback_di" bpmnElement="Task_Portal_NightlyWriteback">
+        <dc:Bounds x="2610" y="545" width="175" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timer_Portal_P2PDueCheck_di" bpmnElement="Timer_Portal_P2PDueCheck">
+        <dc:Bounds x="2842" y="572" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2818" y="525" width="84" height="35" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Portal_P2PFulfilled_di" bpmnElement="Gateway_Portal_P2PFulfilled" isMarkerVisible="true">
+        <dc:Bounds x="2935" y="565" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2922" y="535" width="76" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Portal_MarkFulfilled_di" bpmnElement="Task_Portal_MarkFulfilled">
+        <dc:Bounds x="3045" y="545" width="175" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Portal_P2PFulfilled_di" bpmnElement="EndEvent_Portal_P2PFulfilled">
+        <dc:Bounds x="3282" y="572" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3265" y="615" width="70" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Portal_RouteToRep_di" bpmnElement="Task_Portal_RouteToRep">
+        <dc:Bounds x="2190" y="730" width="220" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Rep_ComplexEscalation_di" bpmnElement="Gateway_Rep_ComplexEscalation" isMarkerVisible="true">
+        <dc:Bounds x="2345" y="935" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2275" y="910" width="90" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Rep_FlagManagerReview_di" bpmnElement="Task_Rep_FlagManagerReview">
+        <dc:Bounds x="2465" y="915" width="200" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Rep_QueueView_di" bpmnElement="Task_Rep_QueueView">
+        <dc:Bounds x="2180" y="1085" width="240" height="95" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Rep_ReviewContext_di" bpmnElement="Task_Rep_ReviewContext">
+        <dc:Bounds x="2735" y="955" width="205" height="95" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Rep_LogOutcome_di" bpmnElement="Task_Rep_LogOutcome">
+        <dc:Bounds x="3005" y="955" width="215" height="95" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Rep_CaseState_di" bpmnElement="Gateway_Rep_CaseState" isMarkerVisible="true">
+        <dc:Bounds x="3280" y="977" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3265" y="945" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Rep_Handled_di" bpmnElement="EndEvent_Rep_Handled">
+        <dc:Bounds x="3422" y="984" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3395" y="1027" width="90" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Cust_TriggerSupport_di" bpmnElement="Task_Cust_TriggerSupport">
+        <dc:Bounds x="1797" y="330" width="165" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Cust_Escalated_di" bpmnElement="EndEvent_Cust_Escalated">
+        <dc:Bounds x="2082" y="352" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2128" y="343" width="90" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Portal_FlagVulnerability_di" bpmnElement="Task_Portal_FlagVulnerability">
+        <dc:Bounds x="1775" y="733" width="210" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_To_Extract_di" bpmnElement="Flow_Start_To_Extract">
+        <di:waypoint x="278" y="590" />
+        <di:waypoint x="330" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Extract_To_EligibleGw_di" bpmnElement="Flow_Extract_To_EligibleGw">
+        <di:waypoint x="510" y="590" />
+        <di:waypoint x="565" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Eligible_Yes_di" bpmnElement="Flow_Eligible_Yes">
+        <di:waypoint x="615" y="590" />
+        <di:waypoint x="680" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Eligible_No_di" bpmnElement="Flow_Eligible_No">
+        <di:waypoint x="590" y="615" />
+        <di:waypoint x="590" y="735" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Excluded_To_RouteRep_di" bpmnElement="Flow_Excluded_To_RouteRep">
+        <di:waypoint x="670" y="785" />
+        <di:waypoint x="1233" y="785" />
+        <di:waypoint x="1233" y="778" />
+        <di:waypoint x="1775" y="778" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Rem_To_Open_di" bpmnElement="Flow_Rem_To_Open">
+        <di:waypoint x="762" y="545" />
+        <di:waypoint x="762" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Open_To_SubmitIDV_di" bpmnElement="Flow_Open_To_SubmitIDV">
+        <di:waypoint x="840" y="252" />
+        <di:waypoint x="915" y="252" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SubmitIDV_To_Verify_di" bpmnElement="Flow_SubmitIDV_To_Verify">
+        <di:waypoint x="997" y="295" />
+        <di:waypoint x="997" y="545" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Verify_To_IDVGw_di" bpmnElement="Flow_Verify_To_IDVGw">
+        <di:waypoint x="1085" y="590" />
+        <di:waypoint x="1145" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IDV_Yes_di" bpmnElement="Flow_IDV_Yes">
+        <di:waypoint x="1195" y="590" />
+        <di:waypoint x="1462" y="590" />
+        <di:waypoint x="1462" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IDV_No_di" bpmnElement="Flow_IDV_No">
+        <di:waypoint x="1170" y="565" />
+        <di:waypoint x="1170" y="487" />
+        <di:waypoint x="1250" y="487" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IDVFail_To_EndCust_di" bpmnElement="Flow_IDVFail_To_EndCust">
+        <di:waypoint x="1337" y="445" />
+        <di:waypoint x="1337" y="168" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IDVFail_To_RouteRep_di" bpmnElement="Flow_IDVFail_To_RouteRep">
+        <di:waypoint x="1425" y="487" />
+        <di:waypoint x="1490" y="487" />
+        <di:waypoint x="1490" y="710" />
+        <di:waypoint x="2300" y="710" />
+        <di:waypoint x="2300" y="730" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Review_To_ActionGw_di" bpmnElement="Flow_Review_To_ActionGw">
+        <di:waypoint x="1545" y="252" />
+        <di:waypoint x="1595" y="252" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Action_SelectPlan_di" bpmnElement="Flow_Action_SelectPlan">
+        <di:waypoint x="1645" y="252" />
+        <di:waypoint x="1690" y="252" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Action_Support_di" bpmnElement="Flow_Action_Support">
+        <di:waypoint x="1620" y="277" />
+        <di:waypoint x="1620" y="370" />
+        <di:waypoint x="1797" y="370" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1672" y="353" width="75" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Action_Abandon_di" bpmnElement="Flow_Action_Abandon">
+        <di:waypoint x="1620" y="227" />
+        <di:waypoint x="1620" y="150" />
+        <di:waypoint x="2672" y="150" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1637" y="153" width="45" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Support_To_EndCust_di" bpmnElement="Flow_Support_To_EndCust">
+        <di:waypoint x="1962" y="370" />
+        <di:waypoint x="2082" y="370" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1986" y="345" width="76" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Support_To_FlagVuln_di" bpmnElement="Flow_Support_To_FlagVuln">
+        <di:waypoint x="1879" y="410" />
+        <di:waypoint x="1880" y="733" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1871" y="438" width="78" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Timer_To_AbandonRem_di" bpmnElement="Flow_Timer_To_AbandonRem">
+        <di:waypoint x="2690" y="168" />
+        <di:waypoint x="2690" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AbandonRem_To_ReturnGw_di" bpmnElement="Flow_AbandonRem_To_ReturnGw">
+        <di:waypoint x="2770" y="470" />
+        <di:waypoint x="2825" y="470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Returns_Yes_di" bpmnElement="Flow_Returns_Yes">
+        <di:waypoint x="2850" y="445" />
+        <di:waypoint x="2850" y="320" />
+        <di:waypoint x="1490" y="320" />
+        <di:waypoint x="1490" y="295" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2161" y="296" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Returns_No_di" bpmnElement="Flow_Returns_No">
+        <di:waypoint x="2875" y="470" />
+        <di:waypoint x="2935" y="470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Abandon_To_EndCust_di" bpmnElement="Flow_Abandon_To_EndCust">
+        <di:waypoint x="3022" y="430" />
+        <di:waypoint x="3022" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Abandon_To_Obs_di" bpmnElement="Flow_Abandon_To_Obs">
+        <di:waypoint x="3022" y="510" />
+        <di:waypoint x="3022" y="895" />
+        <di:waypoint x="2250" y="895" />
+        <di:waypoint x="2250" y="1085" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Select_To_CheckRules_di" bpmnElement="Flow_Select_To_CheckRules">
+        <di:waypoint x="1772" y="295" />
+        <di:waypoint x="1772" y="545" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Rules_To_PlanGw_di" bpmnElement="Flow_Rules_To_PlanGw">
+        <di:waypoint x="1855" y="590" />
+        <di:waypoint x="1915" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Plan_Yes_di" bpmnElement="Flow_Plan_Yes">
+        <di:waypoint x="1965" y="590" />
+        <di:waypoint x="2025" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Plan_No_di" bpmnElement="Flow_Plan_No">
+        <di:waypoint x="1940" y="615" />
+        <di:waypoint x="1940" y="695" />
+        <di:waypoint x="2240" y="695" />
+        <di:waypoint x="2240" y="730" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1942" y="628" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Reval_To_StatusGw_di" bpmnElement="Flow_Reval_To_StatusGw">
+        <di:waypoint x="2200" y="590" />
+        <di:waypoint x="2255" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Status_Clean_di" bpmnElement="Flow_Status_Clean">
+        <di:waypoint x="2305" y="590" />
+        <di:waypoint x="2365" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Status_Blocked_di" bpmnElement="Flow_Status_Blocked">
+        <di:waypoint x="2280" y="615" />
+        <di:waypoint x="2280" y="680" />
+        <di:waypoint x="1910" y="680" />
+        <di:waypoint x="1910" y="730" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2226" y="613" width="48" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Confirm_To_EndCust_di" bpmnElement="Flow_Confirm_To_EndCust">
+        <di:waypoint x="2457" y="545" />
+        <di:waypoint x="2457" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Confirm_To_NightlySync_di" bpmnElement="Flow_Confirm_To_NightlySync">
+        <di:waypoint x="2550" y="590" />
+        <di:waypoint x="2610" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Confirm_To_Observability_di" bpmnElement="Flow_Confirm_To_Observability">
+        <di:waypoint x="2430" y="635" />
+        <di:waypoint x="2430" y="885" />
+        <di:waypoint x="2220" y="885" />
+        <di:waypoint x="2220" y="1085" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Writeback_To_DueTimer_di" bpmnElement="Flow_Writeback_To_DueTimer">
+        <di:waypoint x="2785" y="590" />
+        <di:waypoint x="2842" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DueTimer_To_FulfilledGw_di" bpmnElement="Flow_DueTimer_To_FulfilledGw">
+        <di:waypoint x="2878" y="590" />
+        <di:waypoint x="2935" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2P_Paid_di" bpmnElement="Flow_P2P_Paid">
+        <di:waypoint x="2985" y="590" />
+        <di:waypoint x="3045" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2P_Broken_di" bpmnElement="Flow_P2P_Broken">
+        <di:waypoint x="2960" y="615" />
+        <di:waypoint x="2960" y="795" />
+        <di:waypoint x="2410" y="795" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Fulfilled_To_End_di" bpmnElement="Flow_Fulfilled_To_End">
+        <di:waypoint x="3220" y="590" />
+        <di:waypoint x="3282" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Fulfilled_To_Obs_di" bpmnElement="Flow_Fulfilled_To_Obs">
+        <di:waypoint x="3132" y="635" />
+        <di:waypoint x="3132" y="860" />
+        <di:waypoint x="2280" y="860" />
+        <di:waypoint x="2280" y="1085" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Route_To_Observability_di" bpmnElement="Flow_Route_To_Observability">
+        <di:waypoint x="2250" y="820" />
+        <di:waypoint x="2250" y="1085" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Route_To_ComplexGw_di" bpmnElement="Flow_Route_To_ComplexGw">
+        <di:waypoint x="2370" y="820" />
+        <di:waypoint x="2370" y="935" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Complex_Yes_di" bpmnElement="Flow_Complex_Yes">
+        <di:waypoint x="2395" y="960" />
+        <di:waypoint x="2465" y="960" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Complex_No_di" bpmnElement="Flow_Complex_No">
+        <di:waypoint x="2370" y="985" />
+        <di:waypoint x="2370" y="1030" />
+        <di:waypoint x="2735" y="1030" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2377" y="989" width="66" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ManagerFlag_To_Review_di" bpmnElement="Flow_ManagerFlag_To_Review">
+        <di:waypoint x="2665" y="960" />
+        <di:waypoint x="2735" y="960" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Obs_To_RepReview_di" bpmnElement="Flow_Obs_To_RepReview">
+        <di:waypoint x="2420" y="1132" />
+        <di:waypoint x="2837" y="1132" />
+        <di:waypoint x="2837" y="1050" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RepReview_To_LogOutcome_di" bpmnElement="Flow_RepReview_To_LogOutcome">
+        <di:waypoint x="2940" y="1002" />
+        <di:waypoint x="3005" y="1002" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Outcome_To_Obs_di" bpmnElement="Flow_Outcome_To_Obs">
+        <di:waypoint x="3112" y="1050" />
+        <di:waypoint x="3112" y="1200" />
+        <di:waypoint x="2300" y="1200" />
+        <di:waypoint x="2300" y="1180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Outcome_To_StateGw_di" bpmnElement="Flow_Outcome_To_StateGw">
+        <di:waypoint x="3220" y="1002" />
+        <di:waypoint x="3280" y="1002" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CaseState_Closed_di" bpmnElement="Flow_CaseState_Closed">
+        <di:waypoint x="3330" y="1002" />
+        <di:waypoint x="3422" y="1002" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CaseState_StillOpen_di" bpmnElement="Flow_CaseState_StillOpen">
+        <di:waypoint x="3305" y="1027" />
+        <di:waypoint x="3305" y="1210" />
+        <di:waypoint x="2140" y="1210" />
+        <di:waypoint x="2140" y="785" />
+        <di:waypoint x="2190" y="785" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3233" y="1040" width="73" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0s0g1ts_di" bpmnElement="Flow_0s0g1ts">
+        <di:waypoint x="1985" y="778" />
+        <di:waypoint x="2190" y="778" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Annotation_IDV_External_di" bpmnElement="Annotation_IDV_External">
+        <dc:Bounds x="810" y="715" width="360" height="95" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Annotation_Outcome_1_di" bpmnElement="Annotation_Outcome_1">
+        <dc:Bounds x="200" y="1340" width="660" height="95" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Annotation_Outcome_2_di" bpmnElement="Annotation_Outcome_2">
+        <dc:Bounds x="910" y="1340" width="700" height="95" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Annotation_Outcome_3_di" bpmnElement="Annotation_Outcome_3">
+        <dc:Bounds x="1660" y="1340" width="800" height="95" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Annotation_Outcome_4_di" bpmnElement="Annotation_Outcome_4">
+        <dc:Bounds x="2510" y="1340" width="880" height="95" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Association_IDV_External_di" bpmnElement="Association_IDV_External">
+        <di:waypoint x="997" y="635" />
+        <di:waypoint x="990" y="715" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_Outcome_1_di" bpmnElement="Association_Outcome_1">
+        <di:waypoint x="740" y="635" />
+        <di:waypoint x="530" y="1340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_Outcome_2_di" bpmnElement="Association_Outcome_2">
+        <di:waypoint x="1740" y="295" />
+        <di:waypoint x="1260" y="1340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_Outcome_3_di" bpmnElement="Association_Outcome_3">
+        <di:waypoint x="2420" y="635" />
+        <di:waypoint x="2060" y="1340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_Outcome_4_di" bpmnElement="Association_Outcome_4">
+        <di:waypoint x="2350" y="1180" />
+        <di:waypoint x="2950" y="1340" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

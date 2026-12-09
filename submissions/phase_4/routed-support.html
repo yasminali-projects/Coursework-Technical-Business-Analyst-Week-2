@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart-Recovery Portal — Phase 1 | Routed to Representative</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Smart-Recovery Portal — Phase 1 <span class="story-id-badge">Story: P2P-3.1 / P2P-3.2 / P2P-3.3 / P2P-3.4 / P2P-4.1</span></h1>
+            <p class="subtitle">We're Here to Help</p>
+        </header>
+
+        <main>
+            <section class="main-content">
+                <!-- CUSTOMER-FACING VIEW (ALWAYS VISIBLE) -->
+                <div class="customer-view">
+                    <div class="reassurance-banner">
+                        <h2>✓ We're Here to Help</h2>
+                        <p class="reassurance-message">Your case requires personalised support from our collections team. We've arranged for a representative to contact you shortly with options tailored to your situation.</p>
+                    </div>
+
+                    <!-- Callback Confirmation -->
+                    <div class="callback-box">
+                        <h3>What to Expect</h3>
+                        <div class="callback-item">
+                            <span class="label">Callback Timing:</span>
+                            <span class="value">Within <strong>2 business hours</strong> (Mon–Fri 08:30–17:00 UK time)</span>
+                        </div>
+                        <div class="callback-item">
+                            <span class="label">What We'll Discuss:</span>
+                            <ul>
+                                <li>Your account situation and any concerns</li>
+                                <li>Payment options that work for your circumstances</li>
+                                <li>Support resources available to you</li>
+                                <li>Next steps moving forward</li>
+                            </ul>
+                        </div>
+                        <div class="callback-item">
+                            <span class="label">Your Contact Details:</span>
+                            <p class="contact-note">We have your mobile and email on file. If these have changed, please call us at <strong>0800 123 4567</strong> to update them.</p>
+                        </div>
+                    </div>
+
+                    <!-- Help & Support -->
+                    <div class="help-box">
+                        <h3>In the Meantime</h3>
+                        <p>If you need immediate assistance, you can reach our team directly:</p>
+                        <div class="contact-info">
+                            <div><strong>Phone:</strong> 0800 123 4567</div>
+                            <div><strong>Hours:</strong> Mon–Fri 08:30–17:00 UK time</div>
+                            <div><strong>Email:</strong> support@smartrecovery.co.uk</div>
+                        </div>
+                    </div>
+
+                    <p class="confidence-message">Rest assured: our representatives are trained to find solutions that work for both you and your account. You're not alone in this.</p>
+
+                    <!-- Exit Session Option for Customer -->
+                    <div class="button-group" style="margin-top: 2rem; text-align: center;">
+                        <button type="button" class="btn btn-secondary" onclick="exitSession()">Return to Home Page</button>
+                    </div>
+                </div>
+
+                <!-- REVIEWER-ONLY REP-PREVIEW PANEL (COLLAPSED BY DEFAULT) -->
+                <div class="reviewer-section">
+                    <details>
+                        <summary>🔒 Reviewer: Rep-Preview Panel & Audit</summary>
+                        <div class="rep-preview-panel">
+                            <h3>Representative Queue Data (Internal Only)</h3>
+                            <p class="note-important">⚠ <strong>This information is NEVER shown to the customer.</strong> It is only for internal representatives and queue management.</p>
+
+                            <!-- Reason Code -->
+                            <div class="data-row">
+                                <span class="label">Reason Code:</span>
+                                <span class="value code-badge" id="reasonCodeDisplay"></span>
+                            </div>
+
+                            <!-- Last Step Reached -->
+                            <div class="data-row">
+                                <span class="label">Last Step Reached:</span>
+                                <span class="value" id="lastStepDisplay"></span>
+                            </div>
+
+                            <!-- Priority Vulnerability Flag -->
+                            <div class="data-row" id="vulnFlagRow" style="display: none;">
+                                <span class="label">PRIORITY VULNERABILITY FLAG:</span>
+                                <span class="value flag-alert" id="vulnFlagDisplay"></span>
+                            </div>
+
+                            <!-- SLA Label -->
+                            <div class="data-row">
+                                <span class="label">SLA (Assumed):</span>
+                                <span class="value sla-label">PROPOSED within 2 business hours (Mon–Fri 08:30–17:00 UK; post-17:00 start 08:30 next day); subject to baseline volume & Compliance sign-off</span>
+                            </div>
+
+                            <!-- Broken P2P History -->
+                            <div class="data-row" id="brokenP2PRow" style="display: none;">
+                                <span class="label">Broken P2P Prior History:</span>
+                                <span class="value" id="brokenP2PDisplay"></span>
+                            </div>
+
+                            <!-- Account Details for Rep -->
+                            <fieldset>
+                                <legend>Account Summary (Rep View)</legend>
+                                <div class="data-row">
+                                    <span class="label">Account Reference:</span>
+                                    <span class="value" id="accountRefRep"></span>
+                                </div>
+                                <div class="data-row">
+                                    <span class="label">Overdue Balance:</span>
+                                    <span class="value amount" id="balanceRep"></span>
+                                </div>
+                                <div class="data-row">
+                                    <span class="label">Original Due Date:</span>
+                                    <span class="value" id="dueDateRep"></span>
+                                </div>
+                            </fieldset>
+
+                            <!-- Append-Only Audit Trail -->
+                            <fieldset>
+                                <legend>Append-Only Audit Trail</legend>
+                                <div class="audit-trail" id="auditTrailDisplay"></div>
+                            </fieldset>
+                        </div>
+                    </details>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Bottom Annotation Block -->
+    <footer class="annotation-block">
+        <div class="annotation-content">
+            <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
+            <p><strong>Screen Name:</strong> Routed-to-Representative & Unsupported Case Page</p>
+            <p><strong>Mapped Jira Story IDs:</strong> P2P-3.1, P2P-3.2, P2P-3.3, P2P-3.4, P2P-4.1</p>
+            <p><strong>Key Data Shown (Customer View):</strong> Reassurance message, callback timing (within 2 business hours), contact details, support options</p>
+            <p><strong>Key Data Shown (Rep-Preview, Internal Only):</strong> Reason code (Excluded_Cohort, IDV_Failure, Hardship_Vulnerability, Ineligible_Plan, Incomplete_Session, Broken_P2P, Legal_Hold, Complaint_Hold), Last Step Reached, PRIORITY VULNERABILITY FLAG (Alert_Rep_TL_Queue for hardship), SLA label (PROPOSED 2 business hours Mon–Fri 08:30–17:00; post-17:00 starts 08:30 next day), Broken_P2P prior commitment history, append-only audit trail</p>
+            <p><strong>Validation / Business Rule:</strong> (a) Customer view: calm, empathetic, never expose vulnerability labels, internal flags, or reason codes (P2P-3.1, P2P-3.2, P2P-3.3, P2P-3.4). (b) Rep-preview panel (collapsed/annotated, internal only): displays reason code, last step, PRIORITY flag, SLA label, audit trail. (c) Hardship cases flagged with PRIORITY VULNERABILITY FLAG (Alert_Rep_TL_Queue). (d) All routed cases logged with append-only audit entry (P2P-4.1).</p>
+            <p><strong>Next Step:</strong> Representative reviews case and contacts customer within SLA; closed-loop callback outcome logged (Resolved/Paid, New P2P/Plan, Vulnerability/Specialist, Still Open–Re-Queue) in queue-observability.html</p>
+            <p><strong>Branch Outcome:</strong> Customer views only reassurance + callback details | Rep accesses internal preview (reason code, audit trail, vulnerability flag) | Re-Queue sends case back to active queue with full context</p>
+            <p><strong>Demo Selector Note:</strong> "Legal Hold" button tests all non-hardship mid-cycle holds including phone/bank holds; "Complaint Hold" button tests complaint-specific holds separately; "Broken P2P Re-Entry" tests prior P2P history display</p>
+            <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load reason code and rep data from sessionStorage
+            const reasonCode = sessionStorage.getItem('reasonCode') || 'Unknown';
+            const lastStep = sessionStorage.getItem('lastStepReached') || 'unknown-step';
+            const vulnFlag = sessionStorage.getItem('priorityVulnerabilityFlag') || '';
+
+            // Display reason code with styling
+            document.getElementById('reasonCodeDisplay').textContent = reasonCode;
+            document.getElementById('reasonCodeDisplay').className = 'value code-badge ' + reasonCode.replace(/_/g, '-').toLowerCase();
+
+            // Display last step
+            document.getElementById('lastStepDisplay').textContent = lastStep;
+
+            // Show vulnerability flag if present
+            if (vulnFlag) {
+                document.getElementById('vulnFlagRow').style.display = 'flex';
+                document.getElementById('vulnFlagDisplay').textContent = vulnFlag;
+            }
+
+            // Show Broken P2P history if applicable
+            const brokenP2PHistory = sessionStorage.getItem('brokenP2PHistory');
+            if (brokenP2PHistory) {
+                document.getElementById('brokenP2PRow').style.display = 'flex';
+                document.getElementById('brokenP2PDisplay').textContent = brokenP2PHistory;
+            }
+
+            // Load account data
+            document.getElementById('accountRefRep').textContent = sessionStorage.getItem('accountRef') || 'UK-C-2024-0847';
+            document.getElementById('balanceRep').textContent = '£' + (sessionStorage.getItem('overdueBal') || '420.00');
+            document.getElementById('dueDateRep').textContent = sessionStorage.getItem('originalDueDate') || '15 Nov 2026';
+
+            // Load and display audit trail
+            const audit = JSON.parse(sessionStorage.getItem('auditTrail') || '[]');
+            let auditHtml = '';
+            if (audit.length === 0) {
+                auditHtml = '<p class="audit-entry"><em>No audit entries yet.</em></p>';
+            } else {
+                audit.forEach(entry => {
+                    auditHtml += `<p class="audit-entry"><strong>${entry.timestamp}</strong> [${entry.screen}]: ${entry.action}</p>`;
+                });
+            }
+            document.getElementById('auditTrailDisplay').innerHTML = auditHtml;
+
+            // Log routed entry
+            appendAuditEntry('Routed-to-Support', `Case routed to representative; reason code: ${reasonCode}; last step: ${lastStep}`);
+        });
+
+        function exitSession() {
+            if (confirm('Return to home and start a new session? Your current case details will be preserved in our system for the representative to follow up.')) {
+                appendAuditEntry('Routed-to-Support', 'Customer returned to home page; case details preserved for representative follow-up');
+                sessionStorage.clear();
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart-Recovery Portal — Phase 1 | Promise-to-Pay</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Smart-Recovery Portal — Phase 1 <span class="story-id-badge">Story: P2P-2.1 / P2P-2.3 / P2P-2.4 / P2P-4.1</span></h1>
+            <p class="subtitle">Promise-to-Pay</p>
+        </header>
+
+        <main>
+            <section class="main-content">
+                <h2>Promise-to-Pay</h2>
+                <p class="intro-text">Commit to pay your full outstanding balance by a single date.</p>
+
+                <!-- Amount Summary -->
+                <div class="summary-box">
+                    <div class="summary-item">
+                        <span class="label">Outstanding Balance:</span>
+                        <span class="value amount">£<span id="balanceAmount">420.00</span></span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Original Due Date:</span>
+                        <span class="value" id="origDueDate">15 Nov 2026</span>
+                    </div>
+                </div>
+
+                <!-- Payment Date Picker -->
+                <form id="p2pForm">
+                    <fieldset>
+                        <legend>When Can You Pay?</legend>
+                        
+                        <div class="form-group">
+                            <label for="paymentDate">Payment Date</label>
+                            <input type="date" id="paymentDate" name="paymentDate" class="form-control" required>
+                            <small class="legend-hint">Select a date within <strong>PROPOSED ≤30 days</strong> from the original due date (subject to Compliance sign-off)</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="paymentMethod">How Will You Pay?</label>
+                            <select id="paymentMethod" class="form-control" required>
+                                <option value="">-- Select Payment Method --</option>
+                                <option value="bank-transfer">Bank Transfer</option>
+                                <option value="card">Debit Card</option>
+                                <option value="cheque">Cheque</option>
+                            </select>
+                            <small class="legend-hint">Off-portal payment only (Phase 1 Boundary Notice)</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notes">Additional Notes (Optional)</label>
+                            <textarea id="notes" name="notes" class="form-control" rows="3" placeholder="e.g., Payment will be on salary payment date"></textarea>
+                        </div>
+                    </fieldset>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary">Review & Check Hold Status</button>
+                        <button type="button" class="btn btn-secondary" onclick="goBack()">Back to Account Summary</button>
+                    </div>
+                </form>
+
+                <!-- Validation Rules Info -->
+                <div class="info-box">
+                    <h3>PROPOSED Validation Rules (Subject to Compliance Sign-Off)</h3>
+                    <ul>
+                        <li><strong>Payment Window:</strong> Within 30 days of original due date</li>
+                        <li><strong>Fail Rule:</strong> Date >30 days → Ineligible_Plan → routed to representative</li>
+                        <li><strong>Hold Check:</strong> Pre-commit hold-check simulator will verify no Legal_Hold or Complaint_Hold exists</li>
+                        <li><strong>Hardship Flag:</strong> If Hardship_Vulnerability detected during hold-check → routed to representative</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Bottom Annotation Block -->
+    <footer class="annotation-block">
+        <div class="annotation-content">
+            <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
+            <p><strong>Screen Name:</strong> Promise-to-Pay (P2P) Flow</p>
+            <p><strong>Mapped Jira Story IDs:</strong> P2P-2.1, P2P-2.3, P2P-2.4, P2P-4.1</p>
+            <p><strong>Key Data Shown:</strong> Outstanding balance (£420.00), original due date (15 Nov 2026), payment date picker, payment method selector, notes field</p>
+            <p><strong>Validation / Business Rule:</strong> (a) Single payment date enforcing PROPOSED ≤30 days from original due date (P2P-2.3); fail → Ineligible_Plan → routed-support.html. (b) Pre-commit hold-check simulator (P2P-2.4): clean pass vs. Hardship_Vulnerability vs. Legal_Hold / Complaint_Hold; Hardship/Legal/Complaint → routed-support.html. (c) Pass both checks → confirmation.html</p>
+            <p><strong>Next Step:</strong> Pass date validation and hold-check → confirmation.html; Fail date validation (>30 days) → routed-support.html with Ineligible_Plan; Hold-check detects flag → routed-support.html with respective reason code</p>
+            <p><strong>Branch Outcome:</strong> Valid date + clean hold-check → confirmation.html | Invalid date (>30 days) → routed-support.html (Ineligible_Plan) | Hardship hold detected → routed-support.html (Hardship_Vulnerability, PRIORITY flag) | Legal/Complaint hold → routed-support.html (Legal_Hold or Complaint_Hold)</p>
+            <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        const originalDueDate = new Date('2026-11-15');
+        const maxPaymentDate = new Date(originalDueDate);
+        maxPaymentDate.setDate(maxPaymentDate.getDate() + 30);
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('balanceAmount').textContent = sessionStorage.getItem('overdueBal') || '420.00';
+            document.getElementById('origDueDate').textContent = sessionStorage.getItem('originalDueDate') || '15 Nov 2026';
+
+            // Set date input constraints
+            const dateInput = document.getElementById('paymentDate');
+            const minDate = new Date(originalDueDate);
+            minDate.setDate(minDate.getDate() + 1);
+            
+            dateInput.min = minDate.toISOString().split('T')[0];
+            dateInput.max = maxPaymentDate.toISOString().split('T')[0];
+
+            // For 'ineligible-plan' scenario: pre-populate with an invalid date (45 days out)
+            const scenario = getDemoScenario();
+            if (scenario === 'ineligible-plan') {
+                const invalidDate = new Date(originalDueDate);
+                invalidDate.setDate(invalidDate.getDate() + 45);
+                dateInput.value = invalidDate.toISOString().split('T')[0];
+                dateInput.max = invalidDate.toISOString().split('T')[0]; // Temporarily allow selection
+            }
+
+            // For 'broken-p2p-reentry' scenario: pre-populate prior commitment history
+            if (scenario === 'broken-p2p-reentry') {
+                sessionStorage.setItem('brokenP2PHistory', 'Prior P2P (20261108) unpaid; payment due date 20261115 passed; amount £420.00');
+            }
+
+            appendAuditEntry('Promise-to-Pay', 'Customer viewed P2P form');
+        });
+
+        document.getElementById('p2pForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const paymentDate = new Date(document.getElementById('paymentDate').value);
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            const notes = document.getElementById('notes').value;
+
+            // Validate date is within 30 days
+            if (paymentDate > maxPaymentDate) {
+                sessionStorage.setItem('reasonCode', 'Ineligible_Plan');
+                sessionStorage.setItem('lastStepReached', 'promise-to-pay');
+                appendAuditEntry('Promise-to-Pay', 'Customer selected payment date >30 days (Ineligible_Plan); routed to representative');
+                window.location.href = 'routed-support.html';
+                return;
+            }
+
+            // Store P2P commitment details
+            sessionStorage.setItem('commitmentType', 'P2P');
+            sessionStorage.setItem('paymentDate', document.getElementById('paymentDate').value);
+            sessionStorage.setItem('paymentMethod', paymentMethod);
+            sessionStorage.setItem('notes', notes);
+            sessionStorage.setItem('lastStepReached', 'promise-to-pay');
+
+            // Simulate pre-commit hold-check
+            simulateHoldCheck();
+        });
+
+        function simulateHoldCheck() {
+            // Route based on demo scenario (deterministic, not random)
+            const scenario = getDemoScenario();
+
+            if (scenario === 'happy-path') {
+                // Happy path: clean hold check → confirmation
+                appendAuditEntry('Promise-to-Pay', 'Hold-check passed (clean status); proceeding to confirmation');
+                window.location.href = 'confirmation.html';
+            } else if (scenario === 'hardship-hold') {
+                // Hardship hold: mid-cycle hold detected → routed-support with PRIORITY flag
+                sessionStorage.setItem('reasonCode', 'Hardship_Vulnerability');
+                sessionStorage.setItem('priorityVulnerabilityFlag', 'Alert_Rep_TL_Queue');
+                appendAuditEntry('Promise-to-Pay', 'Hold-check detected Hardship_Vulnerability; routed to representative with PRIORITY flag');
+                window.location.href = 'routed-support.html';
+            } else if (scenario === 'legal-hold') {
+                // Legal hold: mid-cycle legal hold detected → routed-support
+                sessionStorage.setItem('reasonCode', 'Legal_Hold');
+                appendAuditEntry('Promise-to-Pay', 'Hold-check detected Legal_Hold; routed to representative');
+                window.location.href = 'routed-support.html';
+            } else {
+                // All other scenarios (ineligible-plan, abandoned, etc.) should not reach here
+                // They are caught earlier in validation. Default to confirmation for safety.
+                appendAuditEntry('Promise-to-Pay', 'Hold-check passed (clean status); proceeding to confirmation');
+                window.location.href = 'confirmation.html';
+            }
+        }
+
+        function goBack() {
+            window.location.href = 'account-summary.html';
+        }
+    </script>
+</body>
+</html>

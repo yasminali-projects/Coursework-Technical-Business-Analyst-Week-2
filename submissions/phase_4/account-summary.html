@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart-Recovery Portal — Phase 1 | Account Summary</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Smart-Recovery Portal — Phase 1 <span class="story-id-badge">Story: P2P-1.2 / P2P-3.2 / P2P-3.3 / P2P-4.1</span></h1>
+            <p class="subtitle">Account Summary & Next Action</p>
+        </header>
+
+        <main>
+            <section class="main-content">
+                <h2>Your Account Summary</h2>
+
+                <!-- Phase 1 Boundary Notice -->
+                <div class="boundary-notice">
+                    <strong>⚠ Phase 1 Boundary Notice:</strong> You can commit to pay online, but all payments must be made through off-portal channels (bank transfer, payment reference, or phone).
+                </div>
+
+                <!-- Account Balance Display -->
+                <div class="account-box">
+                    <div class="account-detail">
+                        <span class="label">Account Reference</span>
+                        <span class="value" id="accountRefDisplay">UK-C-2024-0847</span>
+                    </div>
+                    <div class="account-detail">
+                        <span class="label">Overdue Balance</span>
+                        <span class="value amount" id="balanceDisplay">£420.00</span>
+                    </div>
+                    <div class="account-detail">
+                        <span class="label">Original Due Date</span>
+                        <span class="value" id="dueDateDisplay">15 Nov 2026</span>
+                    </div>
+                </div>
+
+                <!-- Action Options -->
+                <div class="action-section">
+                    <h3>What Would You Like To Do?</h3>
+                    
+                    <div class="button-group">
+                        <button type="button" class="btn btn-action" onclick="goToPromiseToPay()">
+                            <strong>Promise-to-Pay</strong>
+                            <small>Commit to a single payment date</small>
+                        </button>
+                        <button type="button" class="btn btn-action" onclick="goToPaymentPlan()">
+                            <strong>Instalment Plan</strong>
+                            <small>Spread payments across 2–4 months</small>
+                        </button>
+                        <button type="button" class="btn btn-action btn-hardship" onclick="goToHardship()">
+                            <strong>Hardship / Support</strong>
+                            <small>Need assistance or facing financial difficulty</small>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 24h Abandonment Simulator -->
+                <div class="abandonment-section">
+                    <details>
+                        <summary>24h Abandonment Simulator (Demo)</summary>
+                        <p class="legend-hint">Simulate session abandonment after 24 hours or manual timeout:</p>
+                        <button type="button" class="btn btn-secondary" onclick="simulateAbandon()">Simulate 24h Abandonment</button>
+                        <p class="small-text">In production, this logs Incomplete_Session reason code and routes to routed-support.html.</p>
+                    </details>
+                </div>
+
+                <!-- Help Section -->
+                <div class="help-box">
+                    <h3>Not Sure Which Option?</h3>
+                    <p><strong>Promise-to-Pay:</strong> Best if you can pay the full amount by a specific date within the next 30 days.</p>
+                    <p><strong>Instalment Plan:</strong> Spreads the payment over 2–4 instalments to ease cash flow.</p>
+                    <p><strong>Hardship / Support:</strong> If you're facing financial difficulty, our team can discuss your specific situation.</p>
+                </div>
+
+                <!-- Exit Session Option -->
+                <div class="exit-section">
+                    <details>
+                        <summary>Exit Session</summary>
+                        <p class="legend-hint">Return to the landing page or start a new session:</p>
+                        <button type="button" class="btn btn-secondary" onclick="exitSession()">Exit & Return to Home</button>
+                        <p class="small-text">Your session data will be cleared. If you haven't made a commitment yet, any unsaved changes will be lost.</p>
+                    </details>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Bottom Annotation Block -->
+    <footer class="annotation-block">
+        <div class="annotation-content">
+            <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
+            <p><strong>Screen Name:</strong> Account Summary & Choose Next Action</p>
+            <p><strong>Mapped Jira Story IDs:</strong> P2P-1.2, P2P-3.2, P2P-3.3, P2P-4.1</p>
+            <p><strong>Key Data Shown:</strong> Account reference (UK-C-2024-0847), overdue balance (£420.00), original due date (15 Nov 2026), Phase 1 Boundary Notice ("Commit online, pay off-portal")</p>
+            <p><strong>Validation / Business Rule:</strong> Display three action buttons: (a) Promise-to-Pay, (b) Instalment Plan, (c) Hardship/Support (always visible, P2P-3.2); 24h abandonment simulator logs Incomplete_Session after 24h or manual "abandon" button for demo (P2P-3.3)</p>
+            <p><strong>Next Step:</strong> Promise-to-Pay → promise-to-pay.html; Instalment Plan → payment-plan.html; Hardship/Support → routed-support.html with Hardship_Vulnerability + PRIORITY VULNERABILITY FLAG; 24h abandon → routed-support.html with Incomplete_Session</p>
+            <p><strong>Branch Outcome:</strong> P2P Selected → promise-to-pay.html | Plan Selected → payment-plan.html | Hardship → routed-support.html (Hardship_Vulnerability, PRIORITY flag) | 24h Abandoned → routed-support.html (Incomplete_Session, lastStep=account-summary)</p>
+            <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        // Load account data from sessionStorage
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('accountRefDisplay').textContent = sessionStorage.getItem('accountRef') || 'UK-C-2024-0847';
+            document.getElementById('balanceDisplay').textContent = '£' + (sessionStorage.getItem('overdueBal') || '420.00');
+            document.getElementById('dueDateDisplay').textContent = sessionStorage.getItem('originalDueDate') || '15 Nov 2026';
+            
+            // Log page entry
+            appendAuditEntry('Account Summary', 'Customer viewed account summary with three action options');
+
+            // Auto-route based on demo scenario
+            const demoScenario = getDemoScenario();
+            if (demoScenario === 'hardship-hold') {
+                // Auto-route to hardship flow
+                setTimeout(function() {
+                    goToHardship();
+                }, 500);
+            } else if (demoScenario === 'abandoned') {
+                // Auto-trigger abandon scenario
+                setTimeout(function() {
+                    simulateAbandon();
+                }, 500);
+            }
+        });
+
+        function goToPromiseToPay() {
+            sessionStorage.setItem('lastStepReached', 'account-summary');
+            appendAuditEntry('Account Summary', 'Customer selected Promise-to-Pay option');
+            window.location.href = 'promise-to-pay.html';
+        }
+
+        function goToPaymentPlan() {
+            sessionStorage.setItem('lastStepReached', 'account-summary');
+            appendAuditEntry('Account Summary', 'Customer selected Instalment Plan option');
+            window.location.href = 'payment-plan.html';
+        }
+
+        function goToHardship() {
+            sessionStorage.setItem('reasonCode', 'Hardship_Vulnerability');
+            sessionStorage.setItem('lastStepReached', 'account-summary');
+            sessionStorage.setItem('priorityVulnerabilityFlag', 'Alert_Rep_TL_Queue');
+            appendAuditEntry('Account Summary', 'Customer declared hardship/vulnerability; routed to representative with PRIORITY VULNERABILITY FLAG');
+            window.location.href = 'routed-support.html';
+        }
+
+        function simulateAbandon() {
+            sessionStorage.setItem('reasonCode', 'Incomplete_Session');
+            sessionStorage.setItem('lastStepReached', 'account-summary');
+            appendAuditEntry('Account Summary', '24h abandonment simulated; session marked Incomplete_Session');
+            window.location.href = 'routed-support.html';
+        }
+
+        function exitSession() {
+            if (confirm('Exit session and return to home? Any unsaved progress will be lost.')) {
+                appendAuditEntry('Account Summary', 'Customer exited session and returned to home');
+                sessionStorage.clear();
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>

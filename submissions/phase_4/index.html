@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart-Recovery Portal — Phase 1 | Landing & Eligibility Gate</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Smart-Recovery Portal — Phase 1 <span class="story-id-badge">Story: P2P-1.1 / P2P-4.4 / P2P-4.1</span></h1>
+            <p class="subtitle">Secure Collections & Payment Resolution</p>
+        </header>
+
+        <main>
+            <section class="main-content">
+                <h2>Welcome Back</h2>
+                <p class="intro-text">You've been sent a secure link to review your account. Please authenticate below.</p>
+
+                <!-- Validation Banner: Eligibility Gate -->
+                <div class="validation-banner pass">
+                    <strong>✓ Eligibility Gate Active</strong>
+                    Checking cohort status: <code>delinquency_stage = early</code> AND <code>risk_flag = N</code> (Early-Stage, Low-Risk) → Eligible for Self-Service Portal
+                </div>
+
+                <!-- SMS/Email Entry -->
+                <div class="auth-section">
+                    <form id="authForm">
+                        <div class="form-group">
+                            <label for="contactMethod">How would you like to proceed?</label>
+                            <select id="contactMethod" class="form-control">
+                                <option value="sms">SMS Authentication (P2P-4.4)</option>
+                                <option value="email">Email Authentication (P2P-4.4)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Proceed to Eligibility Check</button>
+                    </form>
+                </div>
+
+                <!-- Reviewer Toggle for Testing -->
+                <div class="reviewer-section">
+                    <details>
+                        <summary>Reviewer: Test Exception Paths</summary>
+                        <p class="reviewer-note">Use these controls to test eligibility gate and exception flows:</p>
+                        <div class="scenario-buttons" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <button type="button" class="btn btn-small" onclick="testEligiblePath()">✓ Eligible Path (Early-Stage, Low-Risk)</button>
+                            <button type="button" class="btn btn-small" onclick="testExcludedPath()">✗ Excluded Path (Mid-Stage OR High-Risk)</button>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- Sample Data Info -->
+                <div class="info-box">
+                    <h3>Sample Account Details</h3>
+                    <ul class="data-list">
+                        <li><strong>Account Reference:</strong> UK-C-2024-0847</li>
+                        <li><strong>Overdue Balance:</strong> £420.00</li>
+                        <li><strong>Original Due Date:</strong> 15 Nov 2026</li>
+                        <li><strong>Delinquency Stage:</strong> Early (Phase 1 Cohort)</li>
+                        <li><strong>Risk Flag:</strong> N (Low Risk)</li>
+                        <li><strong>Collection Status:</strong> Eligible for Portal Self-Service</li>
+                        <li><strong>Contact Preference:</strong> SMS or Email (Customer Selects)</li>
+                    </ul>
+                </div>
+
+                <!-- Flow Documentation -->
+                <div class="help-box">
+                    <h4>🔄 Journey Starting Point (P2P-1.1 / P2P-4.4)</h4>
+                    <p><strong>Scenario:</strong> Customer receives authenticated SMS/Email link to secure portal (simulated here).</p>
+                    <p><strong>Validation Rule:</strong> IF <code>delinquency_stage = early</code> AND <code>risk_flag = N</code> THEN eligible; ELSE Excluded_Cohort → routed-support.html</p>
+                    <p><strong>Next Step:</strong> Eligible → <a href="verify-identity.html" style="color: var(--primary); text-decoration: underline;">verify-identity.html (P2P-1.3)</a> | Excluded → <a href="routed-support.html" style="color: var(--primary); text-decoration: underline;">routed-support.html (P2P-3.1)</a></p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Bottom Annotation Block -->
+    <footer class="annotation-block">
+        <div class="annotation-content">
+            <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
+            <p><strong>Screen Name:</strong> Landing Page & Eligibility Gate</p>
+            <p><strong>Mapped Jira Story IDs:</strong> P2P-1.1, P2P-4.4, P2P-4.1</p>
+            <p><strong>Key Data Shown:</strong> Account reference (UK-C-2024-0847), overdue balance (£420.00), original due date (15 Nov 2026), delinquency stage (early), risk flag (N)</p>
+            <p><strong>Validation / Business Rule:</strong> Eligibility gate: IF delinquency_stage=early AND risk_flag=N THEN eligible for portal; ELSE excluded cohort (routed to representative)</p>
+            <p><strong>Next Step:</strong> Pass eligibility check → verify-identity.html; Fail eligibility (Excluded_Cohort) → routed-support.html</p>
+            <p><strong>Branch Outcome:</strong> Eligible (early-stage, low-risk) → verify-identity.html | Excluded → routed-support.html with Excluded_Cohort reason code</p>
+            <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        // Set Story IDs for this screen
+        window.STORY_IDS = ['P2P-1.1', 'P2P-4.4', 'P2P-4.1'];
+
+        document.getElementById('authForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const contactMethod = document.getElementById('contactMethod').value;
+            
+            // Store hard-coded sample data
+            sessionStorage.setItem('accountRef', 'UK-C-2024-0847');
+            sessionStorage.setItem('overdueBal', '420.00');
+            sessionStorage.setItem('originalDueDate', '15 Nov 2026');
+            sessionStorage.setItem('delinquencyStage', 'early');
+            sessionStorage.setItem('riskFlag', 'N');
+            
+            // Log audit entry
+            appendAuditEntry('Landing Page (P2P-1.1)', 'Contacted via ' + contactMethod + '; passed cohort eligibility gate');
+            
+            // Redirect to verify-identity
+            window.location.href = 'verify-identity.html';
+        });
+
+        function testEligiblePath() {
+            // Store eligible cohort data
+            sessionStorage.setItem('accountRef', 'UK-C-2024-0847');
+            sessionStorage.setItem('overdueBal', '420.00');
+            sessionStorage.setItem('originalDueDate', '15 Nov 2026');
+            sessionStorage.setItem('delinquencyStage', 'early');
+            sessionStorage.setItem('riskFlag', 'N');
+            
+            appendAuditEntry('Landing Page (P2P-1.1)', 'Reviewer triggered eligible path (early-stage, low-risk)');
+            window.location.href = 'verify-identity.html';
+        }
+
+        function testExcludedPath() {
+            // Store excluded cohort data
+            sessionStorage.setItem('accountRef', 'UK-C-2024-0847');
+            sessionStorage.setItem('overdueBal', '420.00');
+            sessionStorage.setItem('originalDueDate', '15 Nov 2026');
+            sessionStorage.setItem('delinquencyStage', 'mid');
+            sessionStorage.setItem('riskFlag', 'Y');
+            sessionStorage.setItem('reasonCode', 'Excluded_Cohort');
+            
+            appendAuditEntry('Landing Page (P2P-1.1)', 'Reviewer triggered excluded path (delinquency_stage=mid OR risk_flag=Y)');
+            window.location.href = 'routed-support.html';
+        }
+    </script>
+</body>
+</html>

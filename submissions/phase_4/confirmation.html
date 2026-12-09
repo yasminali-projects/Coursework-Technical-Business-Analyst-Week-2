@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart-Recovery Portal — Phase 1 | Confirmation</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Smart-Recovery Portal — Phase 1 <span class="story-id-badge">Story: P2P-2.5 / P2P-4.5 / P2P-4.6 / P2P-4.1</span></h1>
+            <p class="subtitle">Confirmation & Next Steps</p>
+        </header>
+
+        <main>
+            <section class="main-content">
+                <div class="confirmation-banner">
+                    <h2>✓ Your Commitment Confirmed</h2>
+                    <p class="confirmation-message">Thank you for taking action to resolve your account. We've recorded your commitment details below.</p>
+                </div>
+
+                <!-- Commitment Reference -->
+                <div class="confirmation-box">
+                    <div class="ref-item">
+                        <span class="label">Commitment Reference ID</span>
+                        <span class="value reference-id" id="refId">P2P-20261209-00847</span>
+                        <small class="legend-hint">Save this for your records and future inquiries</small>
+                    </div>
+                </div>
+
+                <!-- Agreed Commitment Details -->
+                <div class="summary-box">
+                    <h3>Agreed Commitment</h3>
+                    <div id="commitmentDetails"></div>
+                </div>
+
+                <!-- Off-Portal Payment Instructions -->
+                <div class="instructions-box">
+                    <h3>How to Make Your Payment (Off-Portal)</h3>
+                    <div class="instruction-item">
+                        <strong>Bank Transfer:</strong>
+                        <ul>
+                            <li>Account Name: Collections Services Ltd</li>
+                            <li>Sort Code: 20-00-00</li>
+                            <li>Account Number: 55779911</li>
+                            <li><strong>Reference:</strong> <span id="refIdPayment">P2P-20261209-00847</span></li>
+                        </ul>
+                    </div>
+                    <div class="instruction-item">
+                        <strong>By Phone:</strong>
+                        <ul>
+                            <li>Call: 0800 123 4567</li>
+                            <li>Have your reference number ready: <span id="refIdPhone">P2P-20261209-00847</span></li>
+                            <li>Opening hours: Mon–Fri 08:30–17:00 UK time</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- P2P-4.5 NOTE: SMS/email dispatch is mocked in prototype; actual SMS/email dispatch happens in production within 5 minutes -->
+                <!-- SMS/Email Receipt -->
+                <div class="receipt-box">
+                    <h3>Digital Receipt Confirmation</h3>
+                    <p class="receipt-message">An SMS and email receipt showing your reference number, agreed amount(s), and payment date(s) have been sent to your registered contact details. This receipt serves as proof of your arrangement.</p>
+                    <div class="receipt-details">
+                        <p><strong>If you do not receive your receipt within 5 minutes:</strong></p>
+                        <button type="button" class="btn btn-secondary" onclick="downloadReceipt()">Download / Print Receipt</button>
+                    </div>
+                </div>
+
+                <!-- Next Steps -->
+                <div class="info-box">
+                    <h3>What Happens Next</h3>
+                    <ol>
+                        <li><strong>Tonight:</strong> Your commitment details are queued for nightly batch write-back to the legacy system.</li>
+                        <li><strong>By Tomorrow:</strong> Legacy account statuses are updated, and fallout reason codes are recorded.</li>
+                        <li><strong>On Your Payment Date:</strong> You'll receive a reminder SMS/email with payment instructions.</li>
+                        <li><strong>After Payment:</strong> We'll confirm receipt and update your account status.</li>
+                    </ol>
+                </div>
+
+                <!-- End Session Options -->
+                <div class="button-group">
+                    <button type="button" class="btn btn-primary" onclick="endSessionAndReturn()">Complete Session & Return to Home</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Bottom Annotation Block -->
+    <footer class="annotation-block">
+        <div class="annotation-content">
+            <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
+            <p><strong>Screen Name:</strong> Confirmation & Next Steps</p>
+            <p><strong>Mapped Jira Story IDs:</strong> P2P-2.5, P2P-4.5, P2P-4.6, P2P-4.1</p>
+            <p><strong>Key Data Shown:</strong> Commitment reference ID (generated), agreed amount(s)/date(s), off-portal payment instructions (bank transfer, phone), SMS/email receipt placeholder, nightly batch queued notification</p>
+            <p><strong>Validation / Business Rule:</strong> (a) Show confirmation reference ID, agreed amounts/dates (P2P-2.5). (b) Off-portal payment instructions displayed (Phase 1 Boundary Notice). (c) SMS/email receipt confirmation placeholder (P2P-4.5; in production, sent within 5 minutes). (d) Append-only audit entry recorded (P2P-4.1). (e) Nightly batch write-back queued asynchronously (P2P-4.6); does not block confirmation screen. (f) Commitment_Fulfilled outcome logged.</p>
+            <p><strong>Next Step:</strong> End session; nightly batch will write commitment to legacy system; customer receives reminder SMS/email on payment date</p>
+            <p><strong>Branch Outcome:</strong> Commitment confirmed and queued for nightly batch → Session End | (Future) Payment received → Commitment_Fulfilled | (Future) Payment date passed unpaid → Broken_P2P (nightly reconciliation)</p>
+            <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Generate commitment reference
+            const refId = 'P2P-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-00847';
+            document.getElementById('refId').textContent = refId;
+            document.getElementById('refIdPayment').textContent = refId;
+            document.getElementById('refIdPhone').textContent = refId;
+
+            // Load and display commitment details
+            const commitmentType = sessionStorage.getItem('commitmentType');
+            const accountRef = sessionStorage.getItem('accountRef');
+            const balance = sessionStorage.getItem('overdueBal');
+
+            let detailsHtml = '';
+            if (commitmentType === 'P2P') {
+                const paymentDate = sessionStorage.getItem('paymentDate');
+                detailsHtml = `
+                    <div class="summary-item">
+                        <span class="label">Commitment Type:</span>
+                        <span class="value">Promise-to-Pay (Single Payment)</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Payment Amount:</span>
+                        <span class="value amount">£${balance}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Payment Date:</span>
+                        <span class="value">${new Date(paymentDate).toLocaleDateString('en-GB')}</span>
+                    </div>
+                `;
+            } else if (commitmentType === 'InstallmentPlan') {
+                const numInstalments = sessionStorage.getItem('numInstalments');
+                const instalmentAmount = sessionStorage.getItem('instalmentAmount');
+                const startDate = sessionStorage.getItem('startDate');
+                detailsHtml = `
+                    <div class="summary-item">
+                        <span class="label">Commitment Type:</span>
+                        <span class="value">Instalment Payment Plan</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Total Amount:</span>
+                        <span class="value amount">£${balance}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Instalment Schedule:</span>
+                        <span class="value">${numInstalments} × £${instalmentAmount} (starting ${new Date(startDate).toLocaleDateString('en-GB')})</span>
+                    </div>
+                `;
+            }
+
+            document.getElementById('commitmentDetails').innerHTML = detailsHtml;
+
+            // Log confirmation audit entry
+            appendAuditEntry('Confirmation', `Commitment confirmed: Reference ${refId}; queued for nightly batch write-back; Commitment_Fulfilled status recorded`);
+            
+            // Record Commitment_Fulfilled reason code
+            sessionStorage.setItem('reasonCode', 'Commitment_Fulfilled');
+        });
+
+        function downloadReceipt() {
+            const refId = document.getElementById('refId').textContent;
+            const commitmentType = sessionStorage.getItem('commitmentType');
+            const balance = sessionStorage.getItem('overdueBal');
+
+            let receiptText = `SMART-RECOVERY PORTAL — PHASE 1\nCOMMITMENT RECEIPT\n\n`;
+            receiptText += `Reference ID: ${refId}\n`;
+            receiptText += `Account Reference: ${sessionStorage.getItem('accountRef')}\n`;
+            receiptText += `Commitment Type: ${commitmentType}\n`;
+            receiptText += `Amount: £${balance}\n`;
+            receiptText += `Date: ${new Date().toLocaleString()}\n\n`;
+            receiptText += `Please keep this receipt for your records.\n`;
+
+            const blob = new Blob([receiptText], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `receipt-${refId}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        }
+
+        function endSession() {
+            appendAuditEntry('Confirmation', 'Customer ended session; commitment confirmed and queued for nightly batch write-back');
+            alert('Thank you for using Smart-Recovery Portal. Your commitment has been recorded and you will receive confirmation via SMS/email.\n\nReference ID: ' + document.getElementById('refId').textContent);
+            
+            // In a real app, this would redirect to a final thank-you page or close the session
+            // For demo, show audit trail
+            showAuditTrail();
+        }
+
+        function endSessionAndReturn() {
+            appendAuditEntry('Confirmation', 'Customer ended session; commitment confirmed and queued for nightly batch write-back; returning to home');
+            alert('Thank you for using Smart-Recovery Portal. Your commitment has been recorded and you will receive confirmation via SMS/email.\n\nReference ID: ' + document.getElementById('refId').textContent);
+            
+            // Clear session and return to home
+            sessionStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        function showAuditTrail() {
+            const audit = JSON.parse(sessionStorage.getItem('auditTrail') || '[]');
+            console.log('=== AUDIT TRAIL ===');
+            audit.forEach(entry => {
+                console.log(`${entry.timestamp} [${entry.screen}]: ${entry.action}`);
+            });
+        }
+    </script>
+</body>
+</html>

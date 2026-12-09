@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart-Recovery Portal — Phase 1 | Queue Observability</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Smart-Recovery Portal — Phase 1 <span class="story-id-badge">Story: P2P-4.2 / P2P-4.3 / P2P-3.5 / P2P-4.1</span></h1>
+            <p class="subtitle">Operational Queue Observability & Analytics</p>
+        </header>
+
+        <main>
+            <section class="main-content">
+                <h2>Queue Management Dashboard</h2>
+
+                <!-- LIVE PORTAL TELEMETRY SECTION -->
+                <div class="telemetry-section">
+                    <h3>Live Portal Telemetry</h3>
+                    <p class="section-hint">Real-time metrics from active portal sessions (updated continuously)</p>
+
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">Portal P2Ps</div>
+                            <div class="metric-value" id="liveP2Ps">0</div>
+                            <div class="metric-status">Pending Confirmation</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Portal Plans</div>
+                            <div class="metric-value" id="livePlans">0</div>
+                            <div class="metric-status">Pending Confirmation</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Active Commitments</div>
+                            <div class="metric-value" id="activeCommit">0</div>
+                            <div class="metric-status">Confirmed & Tracking</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Completed / Paid</div>
+                            <div class="metric-value" id="completedCount">0</div>
+                            <div class="metric-status">Fulfilled</div>
+                        </div>
+                    </div>
+
+                    <!-- Live Overdue -->
+                    <div class="data-section">
+                        <h4>Live Overdue (Due Date Passed)</h4>
+                        <p class="legend-hint">Cases where commitment due date has passed but payment not yet received</p>
+                        <div class="data-row">
+                            <span class="label">Live Overdue Count:</span>
+                            <span class="value" id="liveOverdueCount">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Fallout Codes & Volumes -->
+                    <div class="data-section">
+                        <h4>Portal Fallout Codes & Volumes (Live)</h4>
+                        <p class="legend-hint">Portal sessions that failed eligibility or validation gates</p>
+                        <div id="falloutCodesLive"></div>
+                    </div>
+
+                    <!-- SLA Breached Escalations -->
+                    <div class="data-section alert-section">
+                        <h4>SLA_Breached Escalations to Team Leader</h4>
+                        <p class="legend-hint">Cases exceeding 2-business-hour SLA (Mon–Fri 08:30–17:00); escalated for TL review</p>
+                        <div class="data-row">
+                            <span class="label">SLA_Breached Count:</span>
+                            <span class="value alert-badge" id="slaBreachedCount">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NIGHTLY-LAGGED METRICS SECTION -->
+                <div class="nightly-section">
+                    <h3>Nightly-Lagged Metrics</h3>
+                    <p class="section-hint">Batch-reconciled data from last nightly sync (see timestamp below)</p>
+
+                    <div class="batch-timestamp">
+                        <strong>Last Nightly Batch Sync:</strong> <span id="lastBatchTime">2026-12-09 23:30:00 UTC</span>
+                        <small>(P2P-4.6: Asynchronous batch write-back; next sync in ~24h)</small>
+                    </div>
+
+                    <!-- Excluded Cohort Aging -->
+                    <div class="data-section">
+                        <h4>Excluded_Cohort Aging (Nightly-Lagged)</h4>
+                        <p class="legend-hint">Accounts outside Phase 1 cohort (delinquency_stage ≠ early OR risk_flag ≠ N)</p>
+                        <div class="data-row">
+                            <span class="label">Excluded Count:</span>
+                            <span class="value" id="excludedCount">1</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="label">Avg Age in Excluded Queue (days):</span>
+                            <span class="value" id="excludedAge">3</span>
+                        </div>
+                    </div>
+
+                    <!-- Broken P2P Count & Aging -->
+                    <div class="data-section alert-section">
+                        <h4>Broken_P2P Count & Aging (Post-Nightly Reconciliation)</h4>
+                        <p class="legend-hint">Commitments unpaid past due date (detected in nightly batch post-legacy-sync)</p>
+                        <div class="data-row">
+                            <span class="label">Broken_P2P Count:</span>
+                            <span class="value alert-badge" id="brokenCount">0</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="label">Avg Age in Broken Queue (days):</span>
+                            <span class="value" id="brokenAge">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Verified P2P Fulfilment -->
+                    <div class="data-section">
+                        <h4>Verified P2P Fulfilment (Commitment_Fulfilled)</h4>
+                        <p class="legend-hint">Commitments fulfilled within nightly reconciliation window</p>
+                        <div class="data-row">
+                            <span class="label">Fulfilled P2P Count:</span>
+                            <span class="value" id="fulfilledCount">1</span>
+                        </div>
+                    </div>
+
+                    <!-- Channel Resolution Split -->
+                    <div class="data-section">
+                        <h4>Channel Resolution Split (Nightly-Lagged)</h4>
+                        <p class="legend-hint">Portal vs. Phone vs. Manual Rep-Initiated resolutions</p>
+                        <div id="channelSplit"></div>
+                    </div>
+                </div>
+
+                <!-- PHASE 1 MANUAL REP-INITIATED FLAG ACTION -->
+                <div class="phase2-section">
+                    <h3>Phase 1 Manual Rep-Initiated Actions</h3>
+                    
+                    <div class="data-section">
+                        <h4>Stacked-Risk / Manager Intervention Flag (P2P-3.5) <span class="phase2-badge">[Phase 2]</span></h4>
+                        <p class="legend-hint">Manual rep-initiated flag for high-complexity cases; <strong>auto-triggering labelled [Phase 2]</strong></p>
+                        <p class="note-info">Phase 1 supports manual rep flagging (visible below); automated Stacked-Risk filtering is a Phase 2 delivery.</p>
+                        <button type="button" class="btn btn-secondary" onclick="toggleStackedRiskAction()">Flag Case for Stacked-Risk Review</button>
+                    </div>
+                </div>
+
+                <!-- CLOSED-LOOP CALLBACK OUTCOME LOGGING -->
+                <div class="callback-section">
+                    <h3>Closed-Loop Callback Outcome Logging (P2P-4.3)</h3>
+                    <p class="section-hint">Representative callback results for routed cases</p>
+
+                    <div class="outcome-grid">
+                        <div class="outcome-card">
+                            <button type="button" class="btn btn-action" onclick="logOutcome('Resolved / Paid')">
+                                <strong>Resolved / Paid</strong>
+                                <small>Customer paid or committed new arrangement</small>
+                            </button>
+                        </div>
+                        <div class="outcome-card">
+                            <button type="button" class="btn btn-action" onclick="logOutcome('New P2P / Plan Logged')">
+                                <strong>New P2P / Plan Logged</strong>
+                                <small>New commitment recorded in portal</small>
+                            </button>
+                        </div>
+                        <div class="outcome-card">
+                            <button type="button" class="btn btn-action" onclick="logOutcome('Vulnerability / Specialist Hand-off')">
+                                <strong>Vulnerability / Specialist Hand-off</strong>
+                                <small>Escalated to specialist team</small>
+                            </button>
+                        </div>
+                        <div class="outcome-card">
+                            <button type="button" class="btn btn-action btn-requeue" onclick="logOutcome('Still Open — Re-Queue')">
+                                <strong>Still Open — Re-Queue</strong>
+                                <small>Return case to active queue with full context</small>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Callback Outcomes Log -->
+                    <div class="data-section">
+                        <h4>Recent Callback Outcomes</h4>
+                        <div id="callbackLog"></div>
+                    </div>
+                </div>
+
+                <!-- Demo Controls -->
+                <div class="demo-section">
+                    <details>
+                        <summary>Demo: Simulate Portal Activity</summary>
+                        <p class="legend-hint">These buttons simulate queue activity for prototype demonstration.</p>
+                        <div class="button-group">
+                            <button type="button" class="btn btn-secondary" onclick="simulateP2PSession()">Simulate P2P Session</button>
+                            <button type="button" class="btn btn-secondary" onclick="simulatePlanSession()">Simulate Plan Session</button>
+                            <button type="button" class="btn btn-secondary" onclick="simulateFailedSession()">Simulate Failed Session</button>
+                            <button type="button" class="btn btn-secondary" onclick="clearAllMetrics()">Clear Metrics</button>
+                        </div>
+                    </details>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Bottom Annotation Block -->
+    <footer class="annotation-block">
+        <div class="annotation-content">
+            <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
+            <p><strong>Screen Name:</strong> Operational Queue Observability View</p>
+            <p><strong>Mapped Jira Story IDs:</strong> P2P-4.2, P2P-4.3, P2P-3.5, P2P-4.1</p>
+            <p><strong>Key Data Shown:</strong> (a) Live Portal Telemetry: portal P2Ps/plans (pending, confirmed), live overdue (due date passed), fallout codes & volumes, SLA_Breached escalations. (b) Nightly-Lagged Metrics: last batch sync timestamp, Excluded_Cohort aging, Broken_P2P count & aging (post-nightly reconciliation), verified P2P fulfilment, channel resolution split. (c) Phase 1 manual P2P-3.5 flag action (auto-triggering labelled [Phase 2]). (d) Closed-loop callback outcome logging (Resolved/Paid, New P2P/Plan, Vulnerability/Specialist, Still Open–Re-Queue).</p>
+            <p><strong>Validation / Business Rule:</strong> (a) Live telemetry updates continuously from active portal sessions (P2P-4.2). (b) Nightly-lagged metrics separated with explicit last-batch-sync timestamp; Broken_P2P sits in nightly-lagged section (lagged), not live (P2P-4.2). (c) Closed-loop callback outcomes (P2P-4.3): Resolved/Paid closes case, New P2P/Plan logs new commitment, Vulnerability escalates, Still Open–Re-Queue returns case to active queue with full context. (d) P2P-3.5 manual flag visible; auto-triggering labelled [Phase 2]. (e) All outcomes logged append-only (P2P-4.1).</p>
+            <p><strong>Next Step:</strong> Representatives use live telemetry to prioritize callbacks; log callback outcomes; nightly batch syncs commitments & outcomes to legacy system; Still Open–Re-Queue action returns case to active queue with full history</p>
+            <p><strong>Branch Outcome:</strong> Live Telemetry shows active portal load | Nightly-Lagged shows post-sync reconciliation (Broken_P2P detected, Excluded_Cohort aging) | Callback Outcome (Resolved/Paid closes) or (Still Open–Re-Queue returns to active queue with context) | Phase 2: Stacked-Risk auto-triggering</p>
+            <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        // Initialize metrics storage
+        const metricsKey = 'queueMetrics';
+        const callbackKey = 'callbackLog';
+
+        function getMetrics() {
+            return JSON.parse(sessionStorage.getItem(metricsKey) || '{"p2ps":0,"plans":0,"active":0,"completed":0,"overdue":0,"fallout":{},"slaBreach":0,"excluded":1,"broken":0,"brokenAge":0,"fulfilled":1}');
+        }
+
+        function saveMetrics(metrics) {
+            sessionStorage.setItem(metricsKey, JSON.stringify(metrics));
+            updateDisplay();
+        }
+
+        function getCallbacks() {
+            return JSON.parse(sessionStorage.getItem(callbackKey) || '[]');
+        }
+
+        function addCallback(outcome) {
+            const callbacks = getCallbacks();
+            callbacks.unshift({
+                timestamp: new Date().toLocaleTimeString('en-GB'),
+                outcome: outcome
+            });
+            if (callbacks.length > 10) callbacks.pop(); // Keep last 10
+            sessionStorage.setItem(callbackKey, JSON.stringify(callbacks));
+            updateCallbackLog();
+        }
+
+        function updateDisplay() {
+            const metrics = getMetrics();
+            document.getElementById('liveP2Ps').textContent = metrics.p2ps || 0;
+            document.getElementById('livePlans').textContent = metrics.plans || 0;
+            document.getElementById('activeCommit').textContent = metrics.active || 0;
+            document.getElementById('completedCount').textContent = metrics.completed || 0;
+            document.getElementById('liveOverdueCount').textContent = metrics.overdue || 0;
+            document.getElementById('slaBreachedCount').textContent = metrics.slaBreach || 0;
+            document.getElementById('excludedCount').textContent = metrics.excluded || 1;
+            document.getElementById('brokenCount').textContent = metrics.broken || 0;
+            document.getElementById('brokenAge').textContent = metrics.brokenAge || 0;
+            document.getElementById('fulfilledCount').textContent = metrics.fulfilled || 1;
+
+            // Fallout codes
+            let falloutHtml = '';
+            const fallout = metrics.fallout || {};
+            for (const [code, count] of Object.entries(fallout)) {
+                falloutHtml += `<div class="data-row"><span class="label">${code}:</span><span class="value">${count}</span></div>`;
+            }
+            if (!falloutHtml) falloutHtml = '<p class="legend-hint">No fallout recorded in live session.</p>';
+            document.getElementById('falloutCodesLive').innerHTML = falloutHtml;
+
+            // Channel split
+            let channelHtml = `
+                <div class="data-row"><span class="label">Portal Self-Service:</span><span class="value">${metrics.channelPortal || 0}</span></div>
+                <div class="data-row"><span class="label">Phone Resolution:</span><span class="value">${metrics.channelPhone || 0}</span></div>
+                <div class="data-row"><span class="label">Manual Rep-Initiated:</span><span class="value">${metrics.channelManual || 0}</span></div>
+            `;
+            document.getElementById('channelSplit').innerHTML = channelHtml;
+        }
+
+        function updateCallbackLog() {
+            const callbacks = getCallbacks();
+            let html = '';
+            if (callbacks.length === 0) {
+                html = '<p class="legend-hint">No callback outcomes logged yet.</p>';
+            } else {
+                callbacks.forEach(cb => {
+                    html += `<p class="callback-entry"><strong>${cb.timestamp}</strong>: ${cb.outcome}</p>`;
+                });
+            }
+            document.getElementById('callbackLog').innerHTML = html;
+        }
+
+        function logOutcome(outcome) {
+            addCallback(outcome);
+            alert(`Callback outcome logged: ${outcome}`);
+        }
+
+        function toggleStackedRiskAction() {
+            alert('P2P-3.5 Manual Stacked-Risk Flag would be set for this case.\n\nNote: Automated Stacked-Risk filtering is a Phase 2 feature (marked [Phase 2]).');
+        }
+
+        function simulateP2PSession() {
+            const metrics = getMetrics();
+            metrics.p2ps = (metrics.p2ps || 0) + 1;
+            metrics.channelPortal = (metrics.channelPortal || 0) + 1;
+            saveMetrics(metrics);
+            alert('P2P session simulated.');
+        }
+
+        function simulatePlanSession() {
+            const metrics = getMetrics();
+            metrics.plans = (metrics.plans || 0) + 1;
+            metrics.channelPortal = (metrics.channelPortal || 0) + 1;
+            saveMetrics(metrics);
+            alert('Instalment plan session simulated.');
+        }
+
+        function simulateFailedSession() {
+            const metrics = getMetrics();
+            const codes = ['IDV_Failure', 'Ineligible_Plan', 'Hardship_Vulnerability'];
+            const code = codes[Math.floor(Math.random() * codes.length)];
+            metrics.fallout = metrics.fallout || {};
+            metrics.fallout[code] = (metrics.fallout[code] || 0) + 1;
+            saveMetrics(metrics);
+            alert(`Failed session simulated: ${code}`);
+        }
+
+        function clearAllMetrics() {
+            if (confirm('Clear all metrics?')) {
+                sessionStorage.removeItem(metricsKey);
+                sessionStorage.removeItem(callbackKey);
+                updateDisplay();
+                updateCallbackLog();
+                alert('Metrics cleared.');
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDisplay();
+            updateCallbackLog();
+            appendAuditEntry('Queue Observability', 'Operational dashboard viewed');
+        });
+    </script>
+</body>
+</html>
