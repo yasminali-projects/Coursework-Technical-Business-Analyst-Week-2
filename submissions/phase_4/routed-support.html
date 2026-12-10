@@ -27,7 +27,7 @@
                         <h3>What to Expect</h3>
                         <div class="callback-item">
                             <span class="label">Callback Timing:</span>
-                            <span class="value">Within <strong>2 business hours</strong> (Mon–Fri 08:30–17:00 UK time)</span>
+                            <span class="value">Within <strong>2 business hours</strong> (Mon–Fri 08:30–17:00 UK time; assumed hours — confirm before Friday)</span>
                         </div>
                         <div class="callback-item">
                             <span class="label">What We'll Discuss:</span>
@@ -92,7 +92,7 @@
                             <!-- SLA Label -->
                             <div class="data-row">
                                 <span class="label">SLA (Assumed):</span>
-                                <span class="value sla-label">PROPOSED within 2 business hours (Mon–Fri 08:30–17:00 UK; post-17:00 start 08:30 next day); subject to baseline volume & Compliance sign-off</span>
+                                <span class="value sla-label">PROPOSED within 2 business hours (Mon–Fri 08:30–17:00 UK; assumed hours — confirm before Friday; post-17:00 start 08:30 next day); subject to baseline volume & Compliance sign-off</span>
                             </div>
 
                             <!-- Broken P2P History -->
@@ -177,7 +177,7 @@
             // Load account data
             document.getElementById('accountRefRep').textContent = sessionStorage.getItem('accountRef') || 'UK-C-2024-0847';
             document.getElementById('balanceRep').textContent = '£' + (sessionStorage.getItem('overdueBal') || '420.00');
-            document.getElementById('dueDateRep').textContent = sessionStorage.getItem('originalDueDate') || '15 Nov 2026';
+            document.getElementById('dueDateRep').textContent = sessionStorage.getItem('originalDueDate') || '10 Oct 2026';
 
             // Load and display audit trail
             const audit = JSON.parse(sessionStorage.getItem('auditTrail') || '[]');

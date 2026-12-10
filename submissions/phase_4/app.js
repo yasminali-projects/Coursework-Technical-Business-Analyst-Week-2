@@ -62,7 +62,7 @@ function initializeCustomerData() {
     if (!existingRef) {
         sessionStorage.setItem('accountRef', 'UK-C-2024-0847');
         sessionStorage.setItem('overdueBal', '420.00');
-        sessionStorage.setItem('originalDueDate', '15 Nov 2026');
+        sessionStorage.setItem('originalDueDate', '10 Oct 2026');
         sessionStorage.setItem('delinquencyStage', 'early');
         sessionStorage.setItem('riskFlag', 'N');
     }

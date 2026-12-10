@@ -34,7 +34,7 @@
                     </div>
                     <div class="account-detail">
                         <span class="label">Original Due Date</span>
-                        <span class="value" id="dueDateDisplay">15 Nov 2026</span>
+                        <span class="value" id="dueDateDisplay">10 Oct 2026</span>
                     </div>
                 </div>
 
@@ -95,7 +95,7 @@
             <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
             <p><strong>Screen Name:</strong> Account Summary & Choose Next Action</p>
             <p><strong>Mapped Jira Story IDs:</strong> P2P-1.2, P2P-3.2, P2P-3.3, P2P-4.1</p>
-            <p><strong>Key Data Shown:</strong> Account reference (UK-C-2024-0847), overdue balance (£420.00), original due date (15 Nov 2026), Phase 1 Boundary Notice ("Commit online, pay off-portal")</p>
+            <p><strong>Key Data Shown:</strong> Account reference (UK-C-2024-0847), overdue balance (£420.00), original due date (10 Oct 2026), Phase 1 Boundary Notice ("Commit online, pay off-portal")</p>
             <p><strong>Validation / Business Rule:</strong> Display three action buttons: (a) Promise-to-Pay, (b) Instalment Plan, (c) Hardship/Support (always visible, P2P-3.2); 24h abandonment simulator logs Incomplete_Session after 24h or manual "abandon" button for demo (P2P-3.3)</p>
             <p><strong>Next Step:</strong> Promise-to-Pay → promise-to-pay.html; Instalment Plan → payment-plan.html; Hardship/Support → routed-support.html with Hardship_Vulnerability + PRIORITY VULNERABILITY FLAG; 24h abandon → routed-support.html with Incomplete_Session</p>
             <p><strong>Branch Outcome:</strong> P2P Selected → promise-to-pay.html | Plan Selected → payment-plan.html | Hardship → routed-support.html (Hardship_Vulnerability, PRIORITY flag) | 24h Abandoned → routed-support.html (Incomplete_Session, lastStep=account-summary)</p>
@@ -109,7 +109,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('accountRefDisplay').textContent = sessionStorage.getItem('accountRef') || 'UK-C-2024-0847';
             document.getElementById('balanceDisplay').textContent = '£' + (sessionStorage.getItem('overdueBal') || '420.00');
-            document.getElementById('dueDateDisplay').textContent = sessionStorage.getItem('originalDueDate') || '15 Nov 2026';
+            document.getElementById('dueDateDisplay').textContent = sessionStorage.getItem('originalDueDate') || '10 Oct 2026';
             
             // Log page entry
             appendAuditEntry('Account Summary', 'Customer viewed account summary with three action options');

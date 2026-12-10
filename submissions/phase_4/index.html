@@ -24,6 +24,11 @@
                     Checking cohort status: <code>delinquency_stage = early</code> AND <code>risk_flag = N</code> (Early-Stage, Low-Risk) → Eligible for Self-Service Portal
                 </div>
 
+                <!-- Demo Simplification Note (Gareth) -->
+                <div class="reviewer-note-inline" style="margin-top: 1rem; padding: 0.75rem; border-left: 4px solid var(--warning-color); background-color: #fff9e6;">
+                    <strong>[Demo Simplification]</strong> In production, cohort gating runs in the Nightly Batch Extract before the SMS/email link is sent. This in-page check is for prototype walkthrough only.
+                </div>
+
                 <!-- SMS/Email Entry -->
                 <div class="auth-section">
                     <form id="authForm">
@@ -50,19 +55,19 @@
                     </details>
                 </div>
 
-                <!-- Sample Data Info -->
-                <div class="info-box">
-                    <h3>Sample Account Details</h3>
-                    <ul class="data-list">
-                        <li><strong>Account Reference:</strong> UK-C-2024-0847</li>
-                        <li><strong>Overdue Balance:</strong> £420.00</li>
-                        <li><strong>Original Due Date:</strong> 15 Nov 2026</li>
-                        <li><strong>Delinquency Stage:</strong> Early (Phase 1 Cohort)</li>
-                        <li><strong>Risk Flag:</strong> N (Low Risk)</li>
-                        <li><strong>Collection Status:</strong> Eligible for Portal Self-Service</li>
-                        <li><strong>Contact Preference:</strong> SMS or Email (Customer Selects)</li>
-                    </ul>
-                </div>
+                <!-- Sample Data Info (Priya Fidelity Fix) -->
+                <details class="reviewer-note">
+                    <summary>Sample Account Details <small>(Customer-Facing Summary)</small></summary>
+                    <div class="info-box">
+                        <div class="reviewer-warning" style="margin-bottom: 1rem; padding: 0.75rem; border: 1px solid #f0ad4e; border-radius: 4px; background-color: #fcf8e3;">
+                            ⚠ <strong>Reviewer Demonstration Only:</strong> This sample data is for reviewer demonstration only. In production, this card is hidden before customer identity verification (IDV).
+                        </div>
+                        <ul class="data-list">
+                            <li><strong>Overdue Balance:</strong> £420.00</li>
+                            <li><strong>Original Due Date:</strong> 10 Oct 2026</li>
+                        </ul>
+                    </div>
+                </details>
 
                 <!-- Flow Documentation -->
                 <div class="help-box">
@@ -81,7 +86,7 @@
             <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
             <p><strong>Screen Name:</strong> Landing Page & Eligibility Gate</p>
             <p><strong>Mapped Jira Story IDs:</strong> P2P-1.1, P2P-4.4, P2P-4.1</p>
-            <p><strong>Key Data Shown:</strong> Account reference (UK-C-2024-0847), overdue balance (£420.00), original due date (15 Nov 2026), delinquency stage (early), risk flag (N)</p>
+            <p><strong>Key Data Shown:</strong> Account reference (UK-C-2024-0847), overdue balance (£420.00), original due date (10 Oct 2026), delinquency stage (early), risk flag (N)</p>
             <p><strong>Validation / Business Rule:</strong> Eligibility gate: IF delinquency_stage=early AND risk_flag=N THEN eligible for portal; ELSE excluded cohort (routed to representative)</p>
             <p><strong>Next Step:</strong> Pass eligibility check → verify-identity.html; Fail eligibility (Excluded_Cohort) → routed-support.html</p>
             <p><strong>Branch Outcome:</strong> Eligible (early-stage, low-risk) → verify-identity.html | Excluded → routed-support.html with Excluded_Cohort reason code</p>
@@ -101,7 +106,7 @@
             // Store hard-coded sample data
             sessionStorage.setItem('accountRef', 'UK-C-2024-0847');
             sessionStorage.setItem('overdueBal', '420.00');
-            sessionStorage.setItem('originalDueDate', '15 Nov 2026');
+            sessionStorage.setItem('originalDueDate', '10 Oct 2026');
             sessionStorage.setItem('delinquencyStage', 'early');
             sessionStorage.setItem('riskFlag', 'N');
             
@@ -116,7 +121,7 @@
             // Store eligible cohort data
             sessionStorage.setItem('accountRef', 'UK-C-2024-0847');
             sessionStorage.setItem('overdueBal', '420.00');
-            sessionStorage.setItem('originalDueDate', '15 Nov 2026');
+            sessionStorage.setItem('originalDueDate', '10 Oct 2026');
             sessionStorage.setItem('delinquencyStage', 'early');
             sessionStorage.setItem('riskFlag', 'N');
             
@@ -128,7 +133,7 @@
             // Store excluded cohort data
             sessionStorage.setItem('accountRef', 'UK-C-2024-0847');
             sessionStorage.setItem('overdueBal', '420.00');
-            sessionStorage.setItem('originalDueDate', '15 Nov 2026');
+            sessionStorage.setItem('originalDueDate', '10 Oct 2026');
             sessionStorage.setItem('delinquencyStage', 'mid');
             sessionStorage.setItem('riskFlag', 'Y');
             sessionStorage.setItem('reasonCode', 'Excluded_Cohort');
