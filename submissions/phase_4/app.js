@@ -60,12 +60,66 @@ const REASON_CODES = {
 function initializeCustomerData() {
     const existingRef = sessionStorage.getItem('accountRef');
     if (!existingRef) {
-        sessionStorage.setItem('accountRef', 'UK-C-2024-0847');
-        sessionStorage.setItem('overdueBal', '420.00');
-        sessionStorage.setItem('originalDueDate', '10 Oct 2026');
-        sessionStorage.setItem('delinquencyStage', 'early');
-        sessionStorage.setItem('riskFlag', 'N');
+        applyPersonaData('happy-path');
+    } else if (!sessionStorage.getItem('customerName')) {
+        sessionStorage.setItem('customerName', PERSONAS['happy-path'].customerName);
     }
+}
+
+// Demo personas: one fictional UK customer per case type
+const PERSONAS = {
+    'happy-path': { key: 'happy-path', scenario: 'happy-path', customerName: 'Sarah Mitchell', accountRef: 'UK-C-2024-0847', overdueBal: '420.00', originalDueDate: '10 Oct 2026', delinquencyStage: 'early', riskFlag: 'N', caseLabel: 'Happy path - eligible early-stage, low-risk' },
+    'idv-fail': { key: 'idv-fail', scenario: 'idv-fail', customerName: 'James Patel', accountRef: 'UK-C-2024-1123', overdueBal: '310.50', originalDueDate: '22 Oct 2026', delinquencyStage: 'early', riskFlag: 'N', caseLabel: 'Failed identity verification (IDV_Failure)' },
+    'ineligible-plan': { key: 'ineligible-plan', scenario: 'ineligible-plan', customerName: 'Olivia Thompson', accountRef: 'UK-C-2024-1290', overdueBal: '180.00', originalDueDate: '15 Oct 2026', delinquencyStage: 'early', riskFlag: 'N', caseLabel: 'Ineligible plan / out-of-window (Ineligible_Plan)' },
+    'hardship-hold': { key: 'hardship-hold', scenario: 'hardship-hold', customerName: 'Mohammed Rahman', accountRef: 'UK-C-2024-1406', overdueBal: '560.00', originalDueDate: '05 Oct 2026', delinquencyStage: 'early', riskFlag: 'N', caseLabel: 'Hardship / vulnerability (Hardship_Vulnerability)' },
+    'legal-hold': { key: 'legal-hold', scenario: 'legal-hold', customerName: 'Emma Clarke', accountRef: 'UK-C-2024-1517', overdueBal: '740.00', originalDueDate: '28 Sep 2026', delinquencyStage: 'early', riskFlag: 'N', caseLabel: 'Mid-flow legal hold (Legal_Hold)' },
+    'complaint-hold': { key: 'complaint-hold', scenario: 'complaint-hold', customerName: "Liam O'Connor", accountRef: 'UK-C-2024-1632', overdueBal: '295.00', originalDueDate: '18 Oct 2026', delinquencyStage: 'early', riskFlag: 'N', caseLabel: 'Mid-flow complaint hold (Complaint_Hold)' },
+    'broken-p2p-reentry': { key: 'broken-p2p-reentry', scenario: 'broken-p2p-reentry', customerName: 'Aisha Khan', accountRef: 'UK-C-2024-1745', overdueBal: '390.00', originalDueDate: '01 Oct 2026', delinquencyStage: 'early', riskFlag: 'N', caseLabel: 'Broken promise re-entry (Broken_P2P)', brokenP2PHistory: 'P2P of 20 Nov 2026 for GBP 390.00 not fulfilled (Broken_P2P)' },
+    'abandoned': { key: 'abandoned', scenario: 'abandoned', customerName: 'Tom Williams', accountRef: 'UK-C-2024-1858', overdueBal: '265.00', originalDueDate: '12 Oct 2026', delinquencyStage: 'early', riskFlag: 'N', caseLabel: 'Abandoned session (Incomplete_Session)' },
+    'excluded-cohort': { key: 'excluded-cohort', scenario: 'happy-path', customerName: 'George Bennett', accountRef: 'UK-C-2024-1960', overdueBal: '1850.00', originalDueDate: '14 Aug 2026', delinquencyStage: 'mid', riskFlag: 'Y', caseLabel: 'Excluded cohort - mid-stage, high-risk (Excluded_Cohort)' }
+};
+
+// Every sessionStorage key written during a customer flow
+const FLOW_STATE_KEYS = [
+    'reasonCode', 'lastStepReached', 'priorityVulnerabilityFlag', 'brokenP2PHistory',
+    'commitmentType', 'commitmentDate', 'paymentDate', 'paymentMethod',
+    'numInstalments', 'instalmentAmount', 'startDate', 'callbackOutcomes',
+    'idvResult', 'idvAttempted', 'notes'
+];
+
+function applyPersonaData(key) {
+    const p = PERSONAS[key] || PERSONAS['happy-path'];
+    sessionStorage.setItem('customerName', p.customerName);
+    sessionStorage.setItem('accountRef', p.accountRef);
+    sessionStorage.setItem('overdueBal', p.overdueBal);
+    sessionStorage.setItem('originalDueDate', p.originalDueDate);
+    sessionStorage.setItem('delinquencyStage', p.delinquencyStage);
+    sessionStorage.setItem('riskFlag', p.riskFlag);
+    sessionStorage.setItem('persona', p.key);
+    sessionStorage.setItem('demoScenario', p.scenario);
+    return p;
+}
+
+function setPersona(key) {
+    if (!PERSONAS[key]) return;
+    FLOW_STATE_KEYS.forEach(k => sessionStorage.removeItem(k));
+    const p = applyPersonaData(key);
+    if (p.brokenP2PHistory) {
+        sessionStorage.setItem('brokenP2PHistory', p.brokenP2PHistory);
+    }
+    sessionStorage.setItem('auditTrail', JSON.stringify([]));
+    appendAuditEntry('Demo', `Demo customer loaded: ${p.customerName} (${p.caseLabel})`);
+    window.location.href = 'index.html';
+}
+
+function getPersona() {
+    const key = sessionStorage.getItem('persona') || 'happy-path';
+    return PERSONAS[key] || PERSONAS['happy-path'];
+}
+
+function resetSession() {
+    sessionStorage.clear();
+    window.location.href = 'index.html';
 }
 
 // Store commitment details
@@ -105,6 +159,9 @@ function recordFallout(reasonCode, lastStep, details = {}) {
     
     if (details.priorityVulnerabilityFlag) {
         sessionStorage.setItem('priorityVulnerabilityFlag', details.priorityVulnerabilityFlag);
+    } else {
+        // Only hardship/vulnerability cases carry the PRIORITY flag; Legal/Complaint holds never inherit a stale one
+        sessionStorage.removeItem('priorityVulnerabilityFlag');
     }
     if (details.brokenP2PHistory) {
         sessionStorage.setItem('brokenP2PHistory', details.brokenP2PHistory);
@@ -244,34 +301,53 @@ window.SmartRecoveryPortal = {
     clearSession,
     setDemoScenario,
     getDemoScenario,
-    getStoryIdBadges
+    getStoryIdBadges,
+    PERSONAS,
+    setPersona,
+    getPersona,
+    resetSession
 };
 
 // Initialize on first load
 initializeCustomerData();
 
-// Inject demo scenario bar on page load (global)
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Inject a single collapsed demo-tools panel on every page
 document.addEventListener('DOMContentLoaded', function() {
-    if (!document.getElementById('demo-scenario-bar')) {
-        const bar = document.createElement('div');
-        bar.id = 'demo-scenario-bar';
-        bar.className = 'demo-scenario-bar';
-        bar.innerHTML = `
-            <details class="demo-scenarios-menu">
-                <summary>🎬 Demo Scenario Switcher (Reviewer Mode)</summary>
-                <div class="scenario-buttons">
-                    <button onclick="SmartRecoveryPortal.setDemoScenario('happy-path'); location.reload();" class="btn btn-small ${getDemoScenario() === 'happy-path' ? 'active' : ''}">Happy Path</button>
-                    <button onclick="SmartRecoveryPortal.setDemoScenario('idv-fail'); location.reload();" class="btn btn-small ${getDemoScenario() === 'idv-fail' ? 'active' : ''}">IDV Fail</button>
-                    <button onclick="SmartRecoveryPortal.setDemoScenario('ineligible-plan'); location.reload();" class="btn btn-small ${getDemoScenario() === 'ineligible-plan' ? 'active' : ''}">Ineligible Plan</button>
-                    <button onclick="SmartRecoveryPortal.setDemoScenario('hardship-hold'); location.reload();" class="btn btn-small ${getDemoScenario() === 'hardship-hold' ? 'active' : ''}">Hardship Hold</button>
-                    <button onclick="SmartRecoveryPortal.setDemoScenario('legal-hold'); location.reload();" class="btn btn-small ${getDemoScenario() === 'legal-hold' ? 'active' : ''}">Legal Hold</button>
-                    <button onclick="SmartRecoveryPortal.setDemoScenario('complaint-hold'); location.reload();" class="btn btn-small ${getDemoScenario() === 'complaint-hold' ? 'active' : ''}">Complaint Hold</button>
-                    <button onclick="SmartRecoveryPortal.setDemoScenario('broken-p2p-reentry'); location.reload();" class="btn btn-small ${getDemoScenario() === 'broken-p2p-reentry' ? 'active' : ''}">Broken P2P Re-Entry</button>
-                    <button onclick="SmartRecoveryPortal.setDemoScenario('abandoned'); location.reload();" class="btn btn-small ${getDemoScenario() === 'abandoned' ? 'active' : ''}">Abandoned 24h</button>
-                    <button onclick="SmartRecoveryPortal.clearSession();" class="btn btn-small btn-danger">Reset Session</button>
-                </div>
-            </details>
-        `;
-        document.body.insertBefore(bar, document.body.firstChild);
-    }
+    if (document.getElementById('demo-scenario-bar')) return;
+    const activeKey = getPersona().key;
+    const cards = Object.keys(PERSONAS).map(key => {
+        const p = PERSONAS[key];
+        return `<button type="button" class="persona-card${key === activeKey ? ' active' : ''}" data-persona="${escapeHtml(key)}"${key === activeKey ? ' aria-pressed="true"' : ' aria-pressed="false"'}>
+            <strong>${escapeHtml(p.customerName)}</strong>
+            <span class="persona-ref">${escapeHtml(p.accountRef)}</span>
+            <span class="persona-case">${escapeHtml(p.caseLabel)}</span>
+        </button>`;
+    }).join('');
+
+    const bar = document.createElement('div');
+    bar.id = 'demo-scenario-bar';
+    bar.className = 'demo-scenario-bar';
+    bar.innerHTML = `
+        <details class="demo-scenarios-menu">
+            <summary>Demo tools - reviewer only (not part of the product)</summary>
+            <h3>Demo customers - pick a case type</h3>
+            <div class="persona-grid">${cards}</div>
+            <p class="demo-note">Loads that customer's details and resets the session, then restarts at the landing page.</p>
+            <div class="scenario-buttons">
+                <button type="button" class="btn btn-small btn-danger" data-reset="1">Reset session</button>
+            </div>
+            <p class="demo-note">Everything in this panel exists only to demo the Phase 1 exception paths. Real customers never see it.</p>
+        </details>
+    `;
+    bar.addEventListener('click', function(e) {
+        const persona = e.target.closest('[data-persona]');
+        if (persona) { setPersona(persona.getAttribute('data-persona')); return; }
+        if (e.target.closest('[data-reset]')) resetSession();
+    });
+    document.body.insertBefore(bar, document.body.firstChild);
 }, false);
+

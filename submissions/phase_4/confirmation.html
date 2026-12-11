@@ -1,58 +1,67 @@
 <!DOCTYPE html>
+<!--
+  Screen: Confirmation & Next Steps
+  * Related user story ID: P2P-2.5, P2P-4.5, P2P-4.6, P2P-4.1 (demo-only missed-payment simulator: P2P-3.4)
+  * Key data shown: Customer name and account reference (from sessionStorage, post-IDV), confirmation reference CONF-2026-9041, agreed amount(s)/date(s), off-portal payment instructions, instant receipt, nightly batch write-back badge.
+  * Validation or business rule: Fixed confirmation reference shown (P2P-2.5); receipt sent within 5 minutes in production (P2P-4.5); append-only audit entry (P2P-4.1); nightly batch write-back queued asynchronously (P2P-4.6).
+  * Next steps in the journey: End session; nightly batch writes commitment to legacy system; customer receives reminder SMS/email on payment date
+-->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart-Recovery Portal — Phase 1 | Confirmation</title>
+    <title>Smart-Recovery Portal — Phase 1 Prototype</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>Smart-Recovery Portal — Phase 1 <span class="story-id-badge">Story: P2P-2.5 / P2P-4.5 / P2P-4.6 / P2P-4.1</span></h1>
+            <h1>Smart-Recovery Portal — Phase 1 Prototype <span class="story-id-badge">Story: P2P-2.5 / P2P-4.5 / P2P-4.6 / P2P-3.4 / P2P-4.1</span></h1>
             <p class="subtitle">Confirmation & Next Steps</p>
         </header>
 
         <main>
             <section class="main-content">
                 <div class="confirmation-banner">
-                    <h2>✓ Your Commitment Confirmed</h2>
-                    <p class="confirmation-message">Thank you for taking action to resolve your account. We've recorded your commitment details below.</p>
+                    <p class="step-indicator">Step 5 of 5 — Done</p>
+                    <h2 class="page-title" id="confirmHeading">Your commitment is confirmed</h2>
+                    <p class="confirmation-message" id="confirmAccountLine">Thank you for taking action. We've recorded your commitment below. Remember: <strong>commit online, pay off-portal</strong>, so please make your payment using the details further down.</p>
                 </div>
 
                 <!-- Commitment Reference -->
                 <div class="confirmation-box">
                     <div class="ref-item">
                         <span class="label">Commitment Reference ID</span>
-                        <span class="value reference-id" id="refId">P2P-20261209-00847</span>
-                        <small class="legend-hint">Save this for your records and future inquiries</small>
+                        <span class="value reference-id" id="refId">CONF-2026-9041</span>
+                        <small class="legend-hint">Keep this for your records and any questions you have later</small>
+                        <span class="badge-batch" style="display: inline-block; margin-top: 6px; padding: 2px 8px; border: 1px solid #1d70b8; border-radius: 3px; font-size: 0.85em;">queued for nightly batch write-back (P2P-4.6)</span>
                     </div>
                 </div>
 
                 <!-- Agreed Commitment Details -->
                 <div class="summary-box">
-                    <h3>Agreed Commitment</h3>
+                    <h3>What you agreed</h3>
                     <div id="commitmentDetails"></div>
                 </div>
 
                 <!-- Off-Portal Payment Instructions -->
                 <div class="instructions-box">
-                    <h3>How to Make Your Payment (Off-Portal)</h3>
+                    <h3>How to pay (outside this portal)</h3>
                     <div class="instruction-item">
                         <strong>Bank Transfer:</strong>
                         <ul>
                             <li>Account Name: Collections Services Ltd</li>
                             <li>Sort Code: 20-00-00</li>
                             <li>Account Number: 55779911</li>
-                            <li><strong>Reference:</strong> <span id="refIdPayment">P2P-20261209-00847</span></li>
+                            <li><strong>Reference:</strong> <span id="refIdPayment">CONF-2026-9041</span></li>
                         </ul>
                     </div>
                     <div class="instruction-item">
                         <strong>By Phone:</strong>
                         <ul>
                             <li>Call: 0800 123 4567</li>
-                            <li>Have your reference number ready: <span id="refIdPhone">P2P-20261209-00847</span></li>
-                            <li>Opening hours: Mon–Fri 08:30–17:00 UK time</li>
+                            <li>Have your reference number ready: <span id="refIdPhone">CONF-2026-9041</span></li>
+                            <li>Opening hours: Mon–Fri 08:30–17:00 UK time (ASSUMED — not yet confirmed)</li>
                         </ul>
                     </div>
                 </div>
@@ -60,8 +69,8 @@
                 <!-- P2P-4.5 NOTE: SMS/email dispatch is mocked in prototype; actual SMS/email dispatch happens in production within 5 minutes -->
                 <!-- SMS/Email Receipt -->
                 <div class="receipt-box">
-                    <h3>Digital Receipt Confirmation</h3>
-                    <p class="receipt-message">An SMS and email receipt showing your reference number, agreed amount(s), and payment date(s) have been sent to your registered contact details. This receipt serves as proof of your arrangement.</p>
+                    <h3>Your receipt</h3>
+                    <p class="receipt-message">We have sent an SMS and email receipt with your reference, amount(s) and date(s) to your registered contact details. It is your proof of this arrangement.</p>
                     <div class="receipt-details">
                         <p><strong>If you do not receive your receipt within 5 minutes:</strong></p>
                         <button type="button" class="btn btn-secondary" onclick="downloadReceipt()">Download / Print Receipt</button>
@@ -70,10 +79,10 @@
 
                 <!-- Next Steps -->
                 <div class="info-box">
-                    <h3>What Happens Next</h3>
+                    <h3>What happens next</h3>
                     <ol>
-                        <li><strong>Tonight:</strong> Your commitment details are queued for nightly batch write-back to the legacy system.</li>
-                        <li><strong>By Tomorrow:</strong> Legacy account statuses are updated, and fallout reason codes are recorded.</li>
+                        <li><strong>Tonight:</strong> Your commitment is recorded and queued to be added to your account.</li>
+                        <li><strong>By Tomorrow:</strong> Your account is updated to show your arrangement.</li>
                         <li><strong>On Your Payment Date:</strong> You'll receive a reminder SMS/email with payment instructions.</li>
                         <li><strong>After Payment:</strong> We'll confirm receipt and update your account status.</li>
                     </ol>
@@ -81,34 +90,51 @@
 
                 <!-- End Session Options -->
                 <div class="button-group">
-                    <button type="button" class="btn btn-primary" onclick="endSessionAndReturn()">Complete Session & Return to Home</button>
+                    <button type="button" class="btn btn-primary" onclick="endSessionAndReturn()">Finish</button>
                 </div>
+
+                <details class="demo-only">
+                    <summary>Demo only - simulate missed payment (Broken_P2P, P2P-3.4)</summary>
+                    <p class="legend-hint">Reviewer only: simulates the nightly batch finding this confirmed commitment unpaid.</p>
+                    <button type="button" class="btn btn-small" onclick="simulateBrokenP2P()">Simulate missed payment → routed-support.html (Broken_P2P)</button>
+                </details>
             </section>
         </main>
     </div>
 
     <!-- Bottom Annotation Block -->
     <footer class="annotation-block">
+        <details class="annotation-toggle">
+        <summary>Screen annotation (reviewer only): story IDs, key data, rule, next step, branch outcome</summary>
         <div class="annotation-content">
             <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
             <p><strong>Screen Name:</strong> Confirmation & Next Steps</p>
-            <p><strong>Mapped Jira Story IDs:</strong> P2P-2.5, P2P-4.5, P2P-4.6, P2P-4.1</p>
-            <p><strong>Key Data Shown:</strong> Commitment reference ID (generated), agreed amount(s)/date(s), off-portal payment instructions (bank transfer, phone), SMS/email receipt placeholder, nightly batch queued notification</p>
+            <p><strong>Mapped Jira Story IDs:</strong> P2P-2.5, P2P-4.5, P2P-4.6, P2P-4.1 (demo-only missed-payment simulator: P2P-3.4)</p>
+            <p><strong>Key Data Shown:</strong> Confirmation reference CONF-2026-9041, agreed amount(s)/date(s), off-portal payment instructions (bank transfer, phone), instant SMS/email receipt, "queued for nightly batch write-back" badge</p>
             <p><strong>Validation / Business Rule:</strong> (a) Show confirmation reference ID, agreed amounts/dates (P2P-2.5). (b) Off-portal payment instructions displayed (Phase 1 Boundary Notice). (c) SMS/email receipt confirmation placeholder (P2P-4.5; in production, sent within 5 minutes). (d) Append-only audit entry recorded (P2P-4.1). (e) Nightly batch write-back queued asynchronously (P2P-4.6); does not block confirmation screen. (f) Commitment_Fulfilled outcome logged.</p>
             <p><strong>Next Step:</strong> End session; nightly batch will write commitment to legacy system; customer receives reminder SMS/email on payment date</p>
-            <p><strong>Branch Outcome:</strong> Commitment confirmed and queued for nightly batch → Session End | (Future) Payment received → Commitment_Fulfilled | (Future) Payment date passed unpaid → Broken_P2P (nightly reconciliation)</p>
+            <p><strong>Branch Outcome:</strong> Commitment confirmed and queued for nightly batch → Session End | Demo only: simulate missed payment → Broken_P2P (P2P-3.4) → routed-support.html | (Future) Payment received → Commitment_Fulfilled</p>
             <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
         </div>
+        </details>
     </footer>
 
     <script src="app.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            // Generate commitment reference
-            const refId = 'P2P-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-00847';
-            document.getElementById('refId').textContent = refId;
-            document.getElementById('refIdPayment').textContent = refId;
-            document.getElementById('refIdPhone').textContent = refId;
+            const customerName = sessionStorage.getItem('customerName');
+            const acctRef = sessionStorage.getItem('accountRef');
+            if (customerName) {
+                document.getElementById('confirmHeading').textContent = 'Thank you, ' + customerName + ' — your commitment is confirmed';
+            }
+            if (acctRef) {
+                const line = document.getElementById('confirmAccountLine');
+                line.innerHTML = line.innerHTML + ' Account: <strong></strong>';
+                line.querySelector('strong:last-of-type').textContent = acctRef;
+            }
+
+            // Fixed prototype confirmation reference (P2P-2.5)
+            const refId = 'CONF-2026-9041';
 
             // Load and display commitment details
             const commitmentType = sessionStorage.getItem('commitmentType');
@@ -183,6 +209,20 @@
             a.click();
             window.URL.revokeObjectURL(url);
             document.body.removeChild(a);
+        }
+
+        function simulateBrokenP2P() {
+            const type = sessionStorage.getItem('commitmentType');
+            const balance = sessionStorage.getItem('overdueBal') || 'unknown';
+            const date = sessionStorage.getItem('paymentDate');
+            const when = date ? new Date(date).toLocaleDateString('en-GB') : 'agreed date';
+            const what = type === 'InstallmentPlan' ? 'Instalment plan' : 'P2P';
+            const history = `${what} confirmed (CONF-2026-9041) for GBP ${balance}, due ${when}, not fulfilled (Broken_P2P)`;
+            sessionStorage.setItem('reasonCode', 'Broken_P2P');
+            sessionStorage.setItem('lastStepReached', 'confirmation');
+            sessionStorage.setItem('brokenP2PHistory', history);
+            appendAuditEntry('Confirmation', 'Demo: missed payment simulated; Broken_P2P recorded (P2P-3.4); routed to representative');
+            window.location.href = 'routed-support.html';
         }
 
         function endSession() {

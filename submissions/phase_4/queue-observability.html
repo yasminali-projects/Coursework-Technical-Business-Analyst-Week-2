@@ -1,28 +1,43 @@
 <!DOCTYPE html>
+<!--
+  Screen: Operational Queue Observability View (Collections Staff route from the index.html role chooser)
+  * Related user story ID: P2P-4.2, P2P-4.3, P2P-3.1, P2P-3.5 (Phase 2 placeholder for auto-trigger)
+  * Key data shown: Live portal telemetry vs nightly-lagged metrics, manual Stacked-Risk flag (auto-trigger Phase 2), callback outcome logger. Reviewer / Staff only - never shown to customers.
+  * Validation or business rule: Live and nightly-lagged metrics stay separate; role chooser is a navigation shortcut, not authentication (in production reps use the existing collections system, no new login).
+  * Next steps in the journey: Reps log callback outcomes; "Switch role" returns to index.html
+-->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart-Recovery Portal — Phase 1 | Queue Observability</title>
+    <title>Smart-Recovery Portal — Phase 1 Prototype</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="container">
+    <div class="container wide">
         <header>
-            <h1>Smart-Recovery Portal — Phase 1 <span class="story-id-badge">Story: P2P-4.2 / P2P-4.3 / P2P-3.5 / P2P-4.1</span></h1>
-            <p class="subtitle">Operational Queue Observability & Analytics</p>
+            <h1 class="page-title">Smart-Recovery Portal — Phase 1 Prototype <span class="story-id-badge">Story: P2P-4.2 / P2P-4.3 / P2P-3.1 / P2P-3.5 / P2P-4.1</span></h1>
+            <p class="subtitle">Collections queue · Operational queue observability</p>
+            <p class="staff-bar">
+                <span class="staff-only-badge">Reviewer / Staff only - never shown to customers</span>
+                <a href="index.html" class="switch-role-link">← Switch role (back to landing page)</a>
+            </p>
         </header>
 
         <main>
             <section class="main-content">
-                <h2>Queue Management Dashboard</h2>
+                <!-- LATEST ROUTED CASE (P2P-3.1 pre-populated rep context) -->
+                <div class="case-card card" id="latestCaseCard" aria-live="polite">
+                    <h3>Latest routed case</h3>
+                    <div id="latestCaseBody"></div>
+                </div>
 
                 <!-- LIVE PORTAL TELEMETRY SECTION -->
-                <div class="telemetry-section">
-                    <h3>Live Portal Telemetry</h3>
+                <div class="telemetry-section card">
+                    <h3>Live Portal Telemetry (updates live)</h3>
                     <p class="section-hint">Real-time metrics from active portal sessions (updated continuously)</p>
 
-                    <div class="metrics-grid">
+                    <div class="metrics-grid stat-grid">
                         <div class="metric-card">
                             <div class="metric-label">Portal P2Ps</div>
                             <div class="metric-value" id="liveP2Ps">0</div>
@@ -65,7 +80,8 @@
                     <!-- SLA Breached Escalations -->
                     <div class="data-section alert-section">
                         <h4>SLA_Breached Escalations to Team Leader</h4>
-                        <p class="legend-hint">Cases exceeding 2-business-hour SLA (Mon–Fri 08:30–17:00); escalated for TL review</p>
+                        <p class="legend-hint">Cases exceeding the 2-business-hour callback SLA; escalated for TL review</p>
+                        <p class="legend-hint"><span class="badge-proposed">PROPOSED — Subject to Compliance Sign-Off</span> 2 business hours (ASSUMED operating window: Mon–Fri 08:30–17:00 (assumed hours — not yet confirmed))</p>
                         <div class="data-row">
                             <span class="label">SLA_Breached Count:</span>
                             <span class="value alert-badge" id="slaBreachedCount">0</span>
@@ -74,14 +90,10 @@
                 </div>
 
                 <!-- NIGHTLY-LAGGED METRICS SECTION -->
-                <div class="nightly-section">
-                    <h3>Nightly-Lagged Metrics</h3>
-                    <p class="section-hint">Batch-reconciled data from last nightly sync (see timestamp below)</p>
-
-                    <div class="batch-timestamp">
-                        <strong>Last Nightly Batch Sync:</strong> <span id="lastBatchTime">2026-12-09 23:30:00 UTC</span>
-                        <small>(P2P-4.6: Asynchronous batch write-back; next sync in ~24h)</small>
-                    </div>
+                <div class="nightly-section card">
+                    <h3>Nightly-Lagged Metrics (last batch sync: <span id="lastBatchTime">10 Dec 2026, 02:00 UTC</span>)</h3>
+                    <p class="section-hint">Batch-reconciled data from the last nightly sync; figures may lag live portal activity.</p>
+                    <p class="batch-timestamp"><small>(P2P-4.6: Asynchronous batch write-back; next sync in ~24h)</small></p>
 
                     <!-- Excluded Cohort Aging -->
                     <div class="data-section">
@@ -129,20 +141,35 @@
                     </div>
                 </div>
 
-                <!-- PHASE 1 MANUAL REP-INITIATED FLAG ACTION -->
-                <div class="phase2-section">
-                    <h3>Phase 1 Manual Rep-Initiated Actions</h3>
-                    
+                <!-- QUEUE FILTERS + MANUAL FLAG -->
+                <div class="phase2-section card">
+                    <h3>Queue Filters &amp; Manual Rep Actions</h3>
+                    <p class="section-hint">Filter the queue by routing reason code (P2P-4.2).</p>
+                    <div class="button-group" id="reasonFilters">
+                        <button type="button" class="btn btn-secondary" data-filter="Excluded_Cohort">Excluded_Cohort</button>
+                        <button type="button" class="btn btn-secondary" data-filter="IDV_Failure">IDV_Failure</button>
+                        <button type="button" class="btn btn-secondary" data-filter="Hardship_Vulnerability">Hardship_Vulnerability</button>
+                        <button type="button" class="btn btn-secondary" data-filter="Ineligible_Plan">Ineligible_Plan</button>
+                        <button type="button" class="btn btn-secondary" data-filter="Legal_Hold">Legal_Hold</button>
+                        <button type="button" class="btn btn-secondary" data-filter="Complaint_Hold">Complaint_Hold</button>
+                        <button type="button" class="btn btn-secondary" data-filter="Incomplete_Session">Incomplete_Session</button>
+                        <button type="button" class="btn btn-secondary" data-filter="Broken_P2P">Broken_P2P</button>
+                        <button type="button" class="btn btn-secondary" data-filter="PRIORITY_VULNERABILITY_FLAG">PRIORITY VULNERABILITY FLAG</button>
+                        <button type="button" class="btn btn-secondary" data-filter="Stacked-Risk">Stacked-Risk <span class="badge-phase2">Phase 2 Placeholder</span></button>
+                        <button type="button" class="btn btn-secondary" data-filter="">Clear filter</button>
+                    </div>
+                    <p class="legend-hint" id="filterResult">No filter applied.</p>
+                    <p class="note-info">Stacked-Risk filtering is a Phase 2 placeholder; no automatic stacked-risk detection runs in Phase 1.</p>
+
                     <div class="data-section">
-                        <h4>Stacked-Risk / Manager Intervention Flag (P2P-3.5) <span class="phase2-badge">[Phase 2]</span></h4>
-                        <p class="legend-hint">Manual rep-initiated flag for high-complexity cases; <strong>auto-triggering labelled [Phase 2]</strong></p>
-                        <p class="note-info">Phase 1 supports manual rep flagging (visible below); automated Stacked-Risk filtering is a Phase 2 delivery.</p>
-                        <button type="button" class="btn btn-secondary" onclick="toggleStackedRiskAction()">Flag Case for Stacked-Risk Review</button>
+                        <h4>Stacked-Risk / Manager Intervention Flag (P2P-3.5)</h4>
+                        <p class="legend-hint"><strong>Phase 1:</strong> manual rep-initiated flag for high-complexity cases. <strong>[Phase 2]:</strong> auto-trigger of the Stacked-Risk flag.</p>
+                        <button type="button" class="btn btn-secondary" onclick="toggleStackedRiskAction()">Flag Case for Stacked-Risk Review (manual, Phase 1)</button>
                     </div>
                 </div>
 
                 <!-- CLOSED-LOOP CALLBACK OUTCOME LOGGING -->
-                <div class="callback-section">
+                <div class="callback-section card">
                     <h3>Closed-Loop Callback Outcome Logging (P2P-4.3)</h3>
                     <p class="section-hint">Representative callback results for routed cases</p>
 
@@ -181,34 +208,35 @@
                 </div>
 
                 <!-- Demo Controls -->
-                <div class="demo-section">
-                    <details>
-                        <summary>Demo: Simulate Portal Activity</summary>
-                        <p class="legend-hint">These buttons simulate queue activity for prototype demonstration.</p>
-                        <div class="button-group">
-                            <button type="button" class="btn btn-secondary" onclick="simulateP2PSession()">Simulate P2P Session</button>
-                            <button type="button" class="btn btn-secondary" onclick="simulatePlanSession()">Simulate Plan Session</button>
-                            <button type="button" class="btn btn-secondary" onclick="simulateFailedSession()">Simulate Failed Session</button>
-                            <button type="button" class="btn btn-secondary" onclick="clearAllMetrics()">Clear Metrics</button>
-                        </div>
-                    </details>
-                </div>
+                <details class="demo-only">
+                    <summary>Demo only - Simulate Portal Activity (not part of the rep experience)</summary>
+                    <p class="legend-hint"><span class="demo-badge">Demo only</span> These buttons simulate queue activity and the sample metric values shown above; real figures come from the portal and nightly batch.</p>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-secondary" onclick="simulateP2PSession()">Simulate P2P Session</button>
+                        <button type="button" class="btn btn-secondary" onclick="simulatePlanSession()">Simulate Plan Session</button>
+                        <button type="button" class="btn btn-secondary" onclick="simulateFailedSession()">Simulate Failed Session</button>
+                        <button type="button" class="btn btn-secondary" onclick="clearAllMetrics()">Clear Metrics</button>
+                    </div>
+                </details>
             </section>
         </main>
     </div>
 
     <!-- Bottom Annotation Block -->
     <footer class="annotation-block">
+        <details class="annotation-toggle">
+        <summary>Screen annotation (reviewer only): story IDs, key data, rule, next step, branch outcome</summary>
         <div class="annotation-content">
             <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
             <p><strong>Screen Name:</strong> Operational Queue Observability View</p>
-            <p><strong>Mapped Jira Story IDs:</strong> P2P-4.2, P2P-4.3, P2P-3.5, P2P-4.1</p>
-            <p><strong>Key Data Shown:</strong> (a) Live Portal Telemetry: portal P2Ps/plans (pending, confirmed), live overdue (due date passed), fallout codes & volumes, SLA_Breached escalations. (b) Nightly-Lagged Metrics: last batch sync timestamp, Excluded_Cohort aging, Broken_P2P count & aging (post-nightly reconciliation), verified P2P fulfilment, channel resolution split. (c) Phase 1 manual P2P-3.5 flag action (auto-triggering labelled [Phase 2]). (d) Closed-loop callback outcome logging (Resolved/Paid, New P2P/Plan, Vulnerability/Specialist, Still Open–Re-Queue).</p>
-            <p><strong>Validation / Business Rule:</strong> (a) Live telemetry updates continuously from active portal sessions (P2P-4.2). (b) Nightly-lagged metrics separated with explicit last-batch-sync timestamp; Broken_P2P sits in nightly-lagged section (lagged), not live (P2P-4.2). (c) Closed-loop callback outcomes (P2P-4.3): Resolved/Paid closes case, New P2P/Plan logs new commitment, Vulnerability escalates, Still Open–Re-Queue returns case to active queue with full context. (d) P2P-3.5 manual flag visible; auto-triggering labelled [Phase 2]. (e) All outcomes logged append-only (P2P-4.1).</p>
-            <p><strong>Next Step:</strong> Representatives use live telemetry to prioritize callbacks; log callback outcomes; nightly batch syncs commitments & outcomes to legacy system; Still Open–Re-Queue action returns case to active queue with full history</p>
-            <p><strong>Branch Outcome:</strong> Live Telemetry shows active portal load | Nightly-Lagged shows post-sync reconciliation (Broken_P2P detected, Excluded_Cohort aging) | Callback Outcome (Resolved/Paid closes) or (Still Open–Re-Queue returns to active queue with context) | Phase 2: Stacked-Risk auto-triggering</p>
+            <p><strong>Mapped Jira Story IDs:</strong> P2P-4.2, P2P-4.3, P2P-3.1, P2P-3.5, P2P-4.1</p>
+            <p><strong>Key Data Shown:</strong> (a) Live Portal Telemetry: portal P2Ps/plans (pending, confirmed), live overdue (due date passed), fallout codes & volumes, SLA_Breached escalations. (b) Nightly-Lagged Metrics: last batch sync timestamp (10 Dec 2026, 02:00 UTC), Excluded_Cohort aging, Broken_P2P count & aging (post-nightly reconciliation), verified P2P fulfilment, channel resolution split. (c) Phase 1 manual P2P-3.5 flag action (auto-triggering labelled [Phase 2]). (d) Closed-loop callback outcome logging (Resolved/Paid, New P2P/Plan, Vulnerability/Specialist, Still Open–Re-Queue). (e) Latest routed case card (pre-populated rep context from the session, P2P-3.1) and reason-code / PRIORITY VULNERABILITY FLAG filters; Stacked-Risk filter is a Phase 2 placeholder. 2-business-hour SLA is PROPOSED — Subject to Compliance Sign-Off and applies only to PRIORITY VULNERABILITY FLAG cases (P2P-3.2 / P2P-2.4; SLA_Breached escalation to the Team Leader view is P2P-4.2); ASSUMED operating window: Mon–Fri 08:30–17:00, assumed hours — not yet confirmed.</p>
+            <p><strong>Validation / Business Rule:</strong> (a) Live telemetry updates continuously from active portal sessions (P2P-4.2). (b) Nightly-lagged metrics separated with explicit last-batch-sync timestamp; Broken_P2P sits in nightly-lagged section (lagged), not live (P2P-4.2). (c) Closed-loop callback outcomes (P2P-4.3): Resolved/Paid closes case, New P2P/Plan logs new commitment, Vulnerability escalates, Still Open–Re-Queue returns case to active queue with full context. (d) P2P-3.5 manual flag visible; auto-triggering labelled [Phase 2]. (e) All outcomes logged append-only (P2P-4.1). (f) Reached via the Collections Staff option of the index.html role chooser, a navigation shortcut and not authentication; in production reps use the existing collections system, no new login.</p>
+            <p><strong>Next Step:</strong> Representatives use live telemetry to prioritize callbacks; log callback outcomes; nightly batch syncs commitments & outcomes to legacy system; Still Open–Re-Queue action returns case to active queue with full history; "Switch role" link returns to index.html</p>
+            <p><strong>Branch Outcome:</strong> Staff route from index.html role chooser → this view | Live Telemetry shows active portal load | Nightly-Lagged shows post-sync reconciliation (Broken_P2P detected, Excluded_Cohort aging) | Callback Outcome (Resolved/Paid closes) or (Still Open–Re-Queue returns to active queue with context) | Switch role → index.html | Phase 2: Stacked-Risk auto-triggering</p>
             <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
         </div>
+        </details>
     </footer>
 
     <script src="app.js"></script>
@@ -330,10 +358,66 @@
             }
         }
 
+        function esc(s) {
+            return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
+        function renderLatestCase() {
+            const body = document.getElementById('latestCaseBody');
+            const reason = sessionStorage.getItem('reasonCode');
+            const name = sessionStorage.getItem('customerName');
+            if (!reason || !name) {
+                body.innerHTML = '<p class="legend-hint">No case routed in this session yet - use Demo tools to load a demo customer</p>';
+                return;
+            }
+            const noFlag = reason === 'Legal_Hold' || reason === 'Complaint_Hold';
+            const flagged = sessionStorage.getItem('priorityVulnerabilityFlag') && !noFlag;
+            const broken = sessionStorage.getItem('brokenP2PHistory');
+            const audit = JSON.parse(sessionStorage.getItem('auditTrail') || '[]').slice(-3);
+            let html = `
+                <div class="data-row"><span class="label">Customer:</span><span class="value">${esc(name)}</span></div>
+                <div class="data-row"><span class="label">Account ref:</span><span class="value">${esc(sessionStorage.getItem('accountRef') || '-')}</span></div>
+                <div class="data-row"><span class="label">Reason code:</span><span class="value">${esc(reason)}</span></div>
+                <div class="data-row"><span class="label">Last step reached:</span><span class="value">${esc(sessionStorage.getItem('lastStepReached') || '-')}</span></div>`;
+            if (flagged) {
+                html += `<div class="data-row alert-section"><span class="label">PRIORITY VULNERABILITY FLAG</span><span class="value alert-badge">Alert_Rep_TL_Queue</span></div>`;
+            }
+            if (broken) {
+                html += `<div class="data-row"><span class="label">Broken P2P history:</span><span class="value">${esc(broken)}</span></div>`;
+            }
+            html += `<p class="legend-hint"><span class="badge-proposed">PROPOSED — Subject to Compliance Sign-Off</span> 2-business-hour callback SLA (ASSUMED operating window: Mon–Fri 08:30–17:00 (assumed hours — not yet confirmed))</p>`;
+            if (audit.length) {
+                html += '<h4>Last 3 audit entries</h4>' + audit.map(a => `<p class="callback-entry"><strong>${esc(a.timestamp)}</strong> ${esc(a.screen)}: ${esc(a.action)}</p>`).join('');
+            }
+            body.innerHTML = html;
+        }
+
+        function applyFilter(code) {
+            const result = document.getElementById('filterResult');
+            if (!code) { result.textContent = 'No filter applied.'; return; }
+            if (code === 'Stacked-Risk') {
+                result.textContent = 'Stacked-Risk filter: Phase 2 placeholder - no cases returned in Phase 1.';
+                return;
+            }
+            const reason = sessionStorage.getItem('reasonCode');
+            const name = sessionStorage.getItem('customerName');
+            const noFlag = reason === 'Legal_Hold' || reason === 'Complaint_Hold';
+            const matches = code === 'PRIORITY_VULNERABILITY_FLAG'
+                ? !!sessionStorage.getItem('priorityVulnerabilityFlag') && !noFlag
+                : reason === code;
+            const label = code === 'PRIORITY_VULNERABILITY_FLAG' ? 'PRIORITY VULNERABILITY FLAG' : code;
+            result.textContent = matches && name
+                ? `Filter ${label}: 1 case in this session (${name}) - see Latest routed case.`
+                : `Filter ${label}: no cases in this session.`;
+        }
+
         // Initialize on page load
         document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('#reasonFilters [data-filter]').forEach(b =>
+                b.addEventListener('click', () => applyFilter(b.dataset.filter)));
             updateDisplay();
             updateCallbackLog();
+            renderLatestCase();
             appendAuditEntry('Queue Observability', 'Operational dashboard viewed');
         });
     </script>

@@ -1,66 +1,78 @@
 <!DOCTYPE html>
+<!--
+  Screen: Landing Page, Role Chooser & Eligibility Gate
+  * Related user story ID: P2P-1.1, P2P-4.4, P2P-4.1 (plus P2P-4.2 as the staff route target)
+  * Key data shown: Role chooser (Customer / Collections Staff), SMS/email channel choice, eligibility-gate status message. Balance/risk data are held in sessionStorage only and not displayed until after IDV (P2P-1.3).
+  * Validation or business rule: Role chooser is a navigation shortcut, not authentication. Eligibility gate: IF delinquency_stage=early AND risk_flag=N THEN eligible; ELSE Excluded_Cohort.
+  * Next steps in the journey: Customer → authForm → verify-identity.html (excluded → routed-support.html); Collections Staff → queue-observability.html
+-->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart-Recovery Portal — Phase 1 | Landing & Eligibility Gate</title>
+    <title>Smart-Recovery Portal — Phase 1 Prototype</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>Smart-Recovery Portal — Phase 1 <span class="story-id-badge">Story: P2P-1.1 / P2P-4.4 / P2P-4.1</span></h1>
+            <h1>Smart-Recovery Portal — Phase 1 Prototype <span class="story-id-badge">Story: P2P-1.1 / P2P-4.4 / P2P-4.1 / P2P-4.2 (staff route)</span></h1>
             <p class="subtitle">Secure Collections & Payment Resolution</p>
         </header>
 
         <main>
             <section class="main-content">
-                <h2>Welcome Back</h2>
-                <p class="intro-text">You've been sent a secure link to review your account. Please authenticate below.</p>
-
-                <!-- Validation Banner: Eligibility Gate -->
-                <div class="validation-banner pass">
-                    <strong>✓ Eligibility Gate Active</strong>
-                    Checking cohort status: <code>delinquency_stage = early</code> AND <code>risk_flag = N</code> (Early-Stage, Low-Risk) → Eligible for Self-Service Portal
+                <!-- Role Chooser (navigation shortcut only; not authentication) -->
+                <div class="role-chooser" id="roleChooser">
+                    <h3>Choose how you are using the prototype</h3>
+                    <div class="role-chooser-options">
+                        <div class="role-option">
+                            <button type="button" id="roleCustomerBtn" class="btn btn-primary">Customer (SMS/email link)</button>
+                        </div>
+                        <div class="role-option">
+                            <button type="button" id="roleStaffBtn" class="btn btn-secondary">Collections Staff view</button>
+                            <p class="role-note">Prototype shortcut - in production reps use the existing collections system, no new login.</p>
+                            <span class="staff-only-badge">Reviewer / Staff only - never shown to customers</span>
+                        </div>
+                    </div>
                 </div>
+
+                <p class="step-indicator">Step 1 of 5 — Start</p>
+                <h2 class="page-title">Let's get your account sorted</h2>
+                <p class="intro-text">You've been sent a secure link. Choose how you'd like to continue and we'll check you in. You'll confirm who you are on the next screen.</p>
 
                 <!-- Demo Simplification Note (Gareth) -->
-                <div class="reviewer-note-inline" style="margin-top: 1rem; padding: 0.75rem; border-left: 4px solid var(--warning-color); background-color: #fff9e6;">
-                    <strong>[Demo Simplification]</strong> In production, cohort gating runs in the Nightly Batch Extract before the SMS/email link is sent. This in-page check is for prototype walkthrough only.
-                </div>
+                <details class="demo-only">
+                    <summary>Demo only - eligibility gate note (not part of the customer experience)</summary>
+                    <div class="validation-banner pass">
+                        <strong>Eligibility Gate Active</strong>
+                        We check that your account is eligible for the self-service portal before you continue.
+                    </div>
+                    <div class="reviewer-note-inline" style="margin-top: 1rem; padding: 0.75rem; border-left: 4px solid var(--warning-color); background-color: #fff9e6;">
+                        <strong>[Demo Simplification]</strong> In production, cohort gating runs in the Nightly Batch Extract before the SMS/email link is sent. This in-page check is for prototype walkthrough only.
+                    </div>
+                </details>
 
                 <!-- SMS/Email Entry -->
-                <div class="auth-section">
+                <div class="auth-section" id="customerEntry">
                     <form id="authForm">
                         <div class="form-group">
-                            <label for="contactMethod">How would you like to proceed?</label>
+                            <label for="contactMethod">How should we send your verification code?</label>
                             <select id="contactMethod" class="form-control">
                                 <option value="sms">SMS Authentication (P2P-4.4)</option>
                                 <option value="email">Email Authentication (P2P-4.4)</option>
                             </select>
                         </div>
-                        <button type="submit" class="btn btn-primary">Proceed to Eligibility Check</button>
+                        <button type="submit" class="btn btn-primary">Continue</button>
                     </form>
                 </div>
 
-                <!-- Reviewer Toggle for Testing -->
-                <div class="reviewer-section">
-                    <details>
-                        <summary>Reviewer: Test Exception Paths</summary>
-                        <p class="reviewer-note">Use these controls to test eligibility gate and exception flows:</p>
-                        <div class="scenario-buttons" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                            <button type="button" class="btn btn-small" onclick="testEligiblePath()">✓ Eligible Path (Early-Stage, Low-Risk)</button>
-                            <button type="button" class="btn btn-small" onclick="testExcludedPath()">✗ Excluded Path (Mid-Stage OR High-Risk)</button>
-                        </div>
-                    </details>
-                </div>
-
                 <!-- Sample Data Info (Priya Fidelity Fix) -->
-                <details class="reviewer-note">
-                    <summary>Sample Account Details <small>(Customer-Facing Summary)</small></summary>
+                <details class="demo-only">
+                    <summary>Demo only - sample account card (not part of the customer experience)</summary>
                     <div class="info-box">
                         <div class="reviewer-warning" style="margin-bottom: 1rem; padding: 0.75rem; border: 1px solid #f0ad4e; border-radius: 4px; background-color: #fcf8e3;">
-                            ⚠ <strong>Reviewer Demonstration Only:</strong> This sample data is for reviewer demonstration only. In production, this card is hidden before customer identity verification (IDV).
+                            <strong>Reviewer Demonstration Only:</strong> This sample data is for reviewer demonstration only. In production, this card is hidden before customer identity verification (IDV). Use the "Demo tools - reviewer only" panel to switch demo customers.
                         </div>
                         <ul class="data-list">
                             <li><strong>Overdue Balance:</strong> £420.00</li>
@@ -70,77 +82,70 @@
                 </details>
 
                 <!-- Flow Documentation -->
+                <details class="demo-only">
+                <summary>Demo only - journey and routing notes (not part of the customer experience)</summary>
                 <div class="help-box">
-                    <h4>🔄 Journey Starting Point (P2P-1.1 / P2P-4.4)</h4>
-                    <p><strong>Scenario:</strong> Customer receives authenticated SMS/Email link to secure portal (simulated here).</p>
+                    <h4>Journey Starting Point (P2P-1.1 / P2P-4.4)</h4>
+                    <p><strong>Scenario:</strong> Customer receives authenticated SMS/Email link to secure portal (simulated here). Collections Staff use the role chooser to open the Queue Observability View (P2P-4.2).</p>
                     <p><strong>Validation Rule:</strong> IF <code>delinquency_stage = early</code> AND <code>risk_flag = N</code> THEN eligible; ELSE Excluded_Cohort → routed-support.html</p>
-                    <p><strong>Next Step:</strong> Eligible → <a href="verify-identity.html" style="color: var(--primary); text-decoration: underline;">verify-identity.html (P2P-1.3)</a> | Excluded → <a href="routed-support.html" style="color: var(--primary); text-decoration: underline;">routed-support.html (P2P-3.1)</a></p>
+                    <p><strong>Next Step:</strong> Eligible → <a href="verify-identity.html" style="color: var(--primary); text-decoration: underline;">verify-identity.html (P2P-1.3)</a> | Excluded → <a href="routed-support.html" style="color: var(--primary); text-decoration: underline;">routed-support.html (P2P-3.1)</a> | Collections Staff → <a href="queue-observability.html" style="color: var(--primary); text-decoration: underline;">queue-observability.html (P2P-4.2)</a></p>
                 </div>
+                </details>
             </section>
         </main>
     </div>
 
     <!-- Bottom Annotation Block -->
     <footer class="annotation-block">
+        <details class="annotation-toggle">
+        <summary>Screen annotation (reviewer only): story IDs, key data, rule, next step, branch outcome</summary>
         <div class="annotation-content">
             <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
-            <p><strong>Screen Name:</strong> Landing Page & Eligibility Gate</p>
-            <p><strong>Mapped Jira Story IDs:</strong> P2P-1.1, P2P-4.4, P2P-4.1</p>
-            <p><strong>Key Data Shown:</strong> Account reference (UK-C-2024-0847), overdue balance (£420.00), original due date (10 Oct 2026), delinquency stage (early), risk flag (N)</p>
-            <p><strong>Validation / Business Rule:</strong> Eligibility gate: IF delinquency_stage=early AND risk_flag=N THEN eligible for portal; ELSE excluded cohort (routed to representative)</p>
-            <p><strong>Next Step:</strong> Pass eligibility check → verify-identity.html; Fail eligibility (Excluded_Cohort) → routed-support.html</p>
-            <p><strong>Branch Outcome:</strong> Eligible (early-stage, low-risk) → verify-identity.html | Excluded → routed-support.html with Excluded_Cohort reason code</p>
+            <p><strong>Screen Name:</strong> Landing Page, Role Chooser & Eligibility Gate</p>
+            <p><strong>Mapped Jira Story IDs:</strong> P2P-1.1, P2P-4.4, P2P-4.1, P2P-4.2 (staff route target)</p>
+            <p><strong>Key Data Shown:</strong> Customer-visible data is only the SMS/email channel choice, the eligibility-gate status message and the role chooser. Balance and risk data are held in sessionStorage and not displayed until after IDV (P2P-1.3).</p>
+            <p><strong>Validation / Business Rule:</strong> Eligibility gate: IF delinquency_stage=early AND risk_flag=N THEN eligible for portal; ELSE excluded cohort (routed to representative). The role chooser is a navigation shortcut, not authentication: no password or login, no new screens. In production reps use the existing collections system.</p>
+            <p><strong>Next Step:</strong> Customer: pass eligibility check → verify-identity.html; Fail eligibility (Excluded_Cohort) → routed-support.html. Collections Staff → queue-observability.html</p>
+            <p><strong>Branch Outcome:</strong> Eligible (early-stage, low-risk) → verify-identity.html | Excluded → routed-support.html with Excluded_Cohort reason code | Collections Staff role → queue-observability.html (Reviewer / Staff only)</p>
             <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
         </div>
+        </details>
     </footer>
 
     <script src="app.js"></script>
     <script>
         // Set Story IDs for this screen
-        window.STORY_IDS = ['P2P-1.1', 'P2P-4.4', 'P2P-4.1'];
+        window.STORY_IDS = ['P2P-1.1', 'P2P-4.4', 'P2P-4.1', 'P2P-4.2'];
+
+        // Role chooser: navigation only, no authentication
+        document.getElementById('roleCustomerBtn').addEventListener('click', function() {
+            const entry = document.getElementById('customerEntry');
+            entry.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('contactMethod').focus();
+        });
+
+        document.getElementById('roleStaffBtn').addEventListener('click', function() {
+            appendAuditEntry('Landing Page (P2P-1.1)', 'Collections Staff view selected (navigation shortcut)');
+            window.location.href = 'queue-observability.html';
+        });
 
         document.getElementById('authForm').addEventListener('submit', function(e) {
             e.preventDefault();
             const contactMethod = document.getElementById('contactMethod').value;
             
-            // Store hard-coded sample data
-            sessionStorage.setItem('accountRef', 'UK-C-2024-0847');
-            sessionStorage.setItem('overdueBal', '420.00');
-            sessionStorage.setItem('originalDueDate', '10 Oct 2026');
-            sessionStorage.setItem('delinquencyStage', 'early');
-            sessionStorage.setItem('riskFlag', 'N');
-            
-            // Log audit entry
+            // Eligibility gate: production runs this in the nightly batch before any link is sent (demo simplification)
+            const riskFlag = sessionStorage.getItem('riskFlag');
+            const stage = sessionStorage.getItem('delinquencyStage');
+            if (riskFlag === 'Y' || stage !== 'early') {
+                recordFallout('Excluded_Cohort', 'Landing Page - Eligibility Gate');
+                appendAuditEntry('Landing Page (P2P-1.1)', 'Contacted via ' + contactMethod + '; failed cohort eligibility gate (Excluded_Cohort)');
+                window.location.href = 'routed-support.html';
+                return;
+            }
+
             appendAuditEntry('Landing Page (P2P-1.1)', 'Contacted via ' + contactMethod + '; passed cohort eligibility gate');
-            
-            // Redirect to verify-identity
             window.location.href = 'verify-identity.html';
         });
-
-        function testEligiblePath() {
-            // Store eligible cohort data
-            sessionStorage.setItem('accountRef', 'UK-C-2024-0847');
-            sessionStorage.setItem('overdueBal', '420.00');
-            sessionStorage.setItem('originalDueDate', '10 Oct 2026');
-            sessionStorage.setItem('delinquencyStage', 'early');
-            sessionStorage.setItem('riskFlag', 'N');
-            
-            appendAuditEntry('Landing Page (P2P-1.1)', 'Reviewer triggered eligible path (early-stage, low-risk)');
-            window.location.href = 'verify-identity.html';
-        }
-
-        function testExcludedPath() {
-            // Store excluded cohort data
-            sessionStorage.setItem('accountRef', 'UK-C-2024-0847');
-            sessionStorage.setItem('overdueBal', '420.00');
-            sessionStorage.setItem('originalDueDate', '10 Oct 2026');
-            sessionStorage.setItem('delinquencyStage', 'mid');
-            sessionStorage.setItem('riskFlag', 'Y');
-            sessionStorage.setItem('reasonCode', 'Excluded_Cohort');
-            
-            appendAuditEntry('Landing Page (P2P-1.1)', 'Reviewer triggered excluded path (delinquency_stage=mid OR risk_flag=Y)');
-            window.location.href = 'routed-support.html';
-        }
     </script>
 </body>
 </html>

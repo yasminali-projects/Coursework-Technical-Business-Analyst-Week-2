@@ -1,22 +1,30 @@
 <!DOCTYPE html>
+<!--
+  Screen: Instalment Payment-Plan Flow
+  * Related user story ID: P2P-2.2, P2P-2.3, P2P-2.4, P2P-4.1
+  * Key data shown: Outstanding balance and original due date (from sessionStorage, post-IDV), instalment selector (PROPOSED 2–4), calculated instalment amounts and dates.
+  * Validation or business rule: PROPOSED 2–4 instalments and minimum instalment floor (P2P-2.3); fail → Ineligible_Plan. Pre-commit hold-check (P2P-2.4): Hardship/Legal/Complaint → representative.
+  * Next steps in the journey: Pass → confirmation.html; Fail or hold → routed-support.html with reason code
+-->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart-Recovery Portal — Phase 1 | Instalment Plan</title>
+    <title>Smart-Recovery Portal — Phase 1 Prototype</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>Smart-Recovery Portal — Phase 1 <span class="story-id-badge">Story: P2P-2.2 / P2P-2.3 / P2P-2.4 / P2P-4.1</span></h1>
+            <h1>Smart-Recovery Portal — Phase 1 Prototype <span class="story-id-badge">Story: P2P-2.2 / P2P-2.3 / P2P-2.4 / P2P-4.1</span></h1>
             <p class="subtitle">Instalment Payment Plan</p>
         </header>
 
         <main>
             <section class="main-content">
-                <h2>Instalment Payment Plan</h2>
-                <p class="intro-text">Spread your payment across 2–4 monthly instalments.</p>
+                <p class="step-indicator">Step 4 of 5 — Choose your plan</p>
+                <h2 class="page-title">Spread your payment</h2>
+                <p class="intro-text">Pick how many monthly instalments suit you. You'll pay outside this portal, so there's nothing to pay here today.</p>
 
                 <!-- Amount Summary -->
                 <div class="summary-box">
@@ -26,97 +34,98 @@
                     </div>
                     <div class="summary-item">
                         <span class="label">Original Due Date:</span>
-                        <span class="value" id="origDueDate">15 Nov 2026</span>
+                        <span class="value" id="origDueDate">—</span>
                     </div>
                 </div>
 
                 <!-- Instalment Selector -->
                 <form id="planForm">
                     <fieldset>
-                        <legend>Select Your Plan</legend>
+                        <legend>Your plan</legend>
                         
                         <div class="form-group">
-                            <label for="numInstalments">Number of Instalments</label>
+                            <label for="numInstalments">How many instalments?</label>
                             <select id="numInstalments" name="numInstalments" class="form-control" required onchange="calculateInstalments()">
                                 <option value="">-- Select --</option>
                                 <option value="2">2 Instalments</option>
                                 <option value="3">3 Instalments</option>
                                 <option value="4">4 Instalments</option>
                             </select>
-                            <small class="legend-hint">PROPOSED 2–4 instalments with minimum floor rule (subject to Compliance sign-off)</small>
+                            <small class="legend-hint">2–4 instalments, each above a minimum amount. <span class="badge-proposed">PROPOSED — Subject to Compliance Sign-Off</span></small>
                         </div>
 
                         <div id="instalmentPreview" class="instalment-preview" style="display: none;">
-                            <h4>Payment Schedule</h4>
+                            <h4>Your payment schedule</h4>
                             <div id="instalmentList"></div>
                         </div>
 
                         <div class="form-group">
-                            <label for="startDate">First Payment Date</label>
+                            <label for="startDate">First payment date</label>
                             <input type="date" id="startDate" name="startDate" class="form-control" required>
-                            <small class="legend-hint">From the original due date onwards</small>
+                            <small class="legend-hint">Commit online, pay off-portal. Choose a date from the original due date onwards.</small>
                         </div>
 
                         <div class="form-group">
-                            <label for="notes">Additional Notes (Optional)</label>
+                            <label for="notes">Anything else we should know? (optional)</label>
                             <textarea id="notes" name="notes" class="form-control" rows="3" placeholder="e.g., Prefer end-of-month payments"></textarea>
                         </div>
                     </fieldset>
 
                     <div class="button-group">
-                        <button type="submit" class="btn btn-primary">Review & Check Hold Status</button>
-                        <button type="button" class="btn btn-secondary" onclick="goBack()">Back to Account Summary</button>
+                        <button type="submit" class="btn btn-primary">Confirm my plan</button>
+                        <button type="button" class="btn btn-secondary" onclick="goBack()">Back</button>
                     </div>
                 </form>
 
                 <!-- Validation Rules Info -->
+                <details class="demo-only">
+                <summary>Demo only - validation rules and hold-check notes (not part of the customer experience)</summary>
                 <div class="info-box">
                     <h3>PROPOSED Validation Rules (Subject to Compliance Sign-Off)</h3>
                     <ul>
-                        <li><strong>Instalment Range:</strong> 2–4 instalments</li>
-                        <li><strong>Minimum Floor:</strong> Each instalment must meet a PROPOSED minimum amount (subject to final sign-off)</li>
+                        <li><strong>Instalment Range:</strong> 2–4 instalments <span class="badge-proposed">PROPOSED — Subject to Compliance Sign-Off</span></li>
+                        <li><strong>Minimum Floor:</strong> Each instalment must meet a minimum amount <span class="badge-proposed">PROPOSED — Subject to Compliance Sign-Off</span></li>
                         <li><strong>Fail Rule:</strong> Instalment too small → Ineligible_Plan → routed to representative</li>
                         <li><strong>Hold Check:</strong> Pre-commit hold-check simulator will verify no Legal_Hold or Complaint_Hold exists</li>
                         <li><strong>Hardship Flag:</strong> If Hardship_Vulnerability detected during hold-check → routed to representative</li>
                     </ul>
                 </div>
+                </details>
             </section>
         </main>
     </div>
 
     <!-- Bottom Annotation Block -->
     <footer class="annotation-block">
+        <details class="annotation-toggle">
+        <summary>Screen annotation (reviewer only): story IDs, key data, rule, next step, branch outcome</summary>
         <div class="annotation-content">
             <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
             <p><strong>Screen Name:</strong> Instalment Payment-Plan Flow</p>
             <p><strong>Mapped Jira Story IDs:</strong> P2P-2.2, P2P-2.3, P2P-2.4, P2P-4.1</p>
-            <p><strong>Key Data Shown:</strong> Outstanding balance (£420.00), original due date (15 Nov 2026), instalment selector (2–4), calculated instalment amounts, payment dates</p>
+            <p><strong>Key Data Shown:</strong> Outstanding balance and original due date (from the signed-in customer's account), instalment selector (2–4), calculated instalment amounts, payment dates</p>
             <p><strong>Validation / Business Rule:</strong> (a) Structured instalment selector enforcing PROPOSED 2–4 instalments & minimum instalment floor (P2P-2.3); fail → Ineligible_Plan → routed-support.html. (b) Pre-commit hold-check simulator (P2P-2.4): clean pass vs. Hardship_Vulnerability vs. Legal_Hold / Complaint_Hold; Hardship/Legal/Complaint → routed-support.html. (c) Pass both checks → confirmation.html</p>
             <p><strong>Next Step:</strong> Pass instalment validation and hold-check → confirmation.html; Fail instalment rules → routed-support.html with Ineligible_Plan; Hold-check detects flag → routed-support.html with respective reason code</p>
             <p><strong>Branch Outcome:</strong> Valid plan + clean hold-check → confirmation.html | Invalid plan (instalment too small or out of range) → routed-support.html (Ineligible_Plan) | Hardship hold detected → routed-support.html (Hardship_Vulnerability, PRIORITY flag) | Legal/Complaint hold → routed-support.html (Legal_Hold or Complaint_Hold)</p>
             <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
         </div>
+        </details>
     </footer>
 
     <script src="app.js"></script>
     <script>
-        const originalDueDate = new Date('2026-11-15');
+        // Instalment schedule starts from today (the day the customer commits)
+        const originalDueDate = new Date();
+        originalDueDate.setHours(0, 0, 0, 0);
         const minInstalmentAmount = 100; // PROPOSED minimum
 
         document.addEventListener('DOMContentLoaded', function() {
-            document.getElementById('balanceAmount').textContent = sessionStorage.getItem('overdueBal') || '420.00';
-            document.getElementById('origDueDate').textContent = sessionStorage.getItem('originalDueDate') || '15 Nov 2026';
+            document.getElementById('balanceAmount').textContent = sessionStorage.getItem('overdueBal') || '—';
+            document.getElementById('origDueDate').textContent = sessionStorage.getItem('originalDueDate') || '—';
 
             // Set date input constraints
             const dateInput = document.getElementById('startDate');
             dateInput.min = originalDueDate.toISOString().split('T')[0];
-
-            // For 'ineligible-plan' scenario: pre-select an invalid instalment count
-            const scenario = getDemoScenario();
-            if (scenario === 'ineligible-plan') {
-                document.getElementById('numInstalments').value = '6'; // 6 instalments is out of PROPOSED 2-4 range
-                calculateInstalments(); // Trigger calculation to show the preview
-            }
 
             appendAuditEntry('Payment Plan', 'Customer viewed instalment plan form');
         });
@@ -132,13 +141,7 @@
 
             const instalmentAmount = (totalBalance / numInstalments).toFixed(2);
 
-            // Check minimum floor
-            if (instalmentAmount < minInstalmentAmount) {
-                alert(`Each instalment would be £${instalmentAmount}, which is below the PROPOSED minimum of £${minInstalmentAmount}. Please select fewer instalments.`);
-                document.getElementById('numInstalments').value = '';
-                document.getElementById('instalmentPreview').style.display = 'none';
-                return;
-            }
+            // Below the PROPOSED floor: the preview still shows and submit routes to Ineligible_Plan (P2P-2.3)
 
             // Build instalment schedule
             let html = '';
@@ -224,6 +227,11 @@
                 // Legal hold: mid-cycle legal hold detected → routed-support
                 sessionStorage.setItem('reasonCode', 'Legal_Hold');
                 appendAuditEntry('Payment Plan', 'Hold-check detected Legal_Hold; routed to representative');
+                window.location.href = 'routed-support.html';
+            } else if (scenario === 'complaint-hold') {
+                // Complaint hold: mid-cycle complaint hold detected → routed-support (no vulnerability flag)
+                sessionStorage.setItem('reasonCode', 'Complaint_Hold');
+                appendAuditEntry('Payment Plan', 'Hold-check detected Complaint_Hold; routed to representative');
                 window.location.href = 'routed-support.html';
             } else {
                 // All other scenarios (ineligible-plan, abandoned, etc.) should not reach here

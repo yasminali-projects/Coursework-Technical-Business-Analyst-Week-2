@@ -1,36 +1,38 @@
 <!DOCTYPE html>
+<!--
+  Screen: Identity Verification (IDV) Gate
+  * Related user story ID: P2P-1.3, P2P-4.1
+  * Key data shown: Identity form only (DOB, postcode, security questions). No name, balance, risk flag, delinquency stage or reason code is shown before IDV passes (P2P-1.3).
+  * Validation or business rule: IF legacy attributes valid AND external checks pass THEN IDV_Passed; ELSE IDV_Failure + route to representative with last step reached.
+  * Next steps in the journey: Pass → account-summary.html; Fail → routed-support.html (IDV_Failure)
+-->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart-Recovery Portal — Phase 1 | Identity Verification</title>
+    <title>Smart-Recovery Portal — Phase 1 Prototype</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>Smart-Recovery Portal — Phase 1 <span class="story-id-badge">Story: P2P-1.3 / P2P-4.1</span></h1>
+            <h1>Smart-Recovery Portal — Phase 1 Prototype <span class="story-id-badge">Story: P2P-1.3 / P2P-4.1</span></h1>
             <p class="subtitle">Identity Verification Gate</p>
         </header>
 
         <main>
             <section class="main-content">
-                <h2>Verify Your Identity</h2>
-                <p class="intro-text">To protect your account, we need to verify a few details. This is a one-time check required before access to your account balance.</p>
-
-                <!-- Validation Banner: IDV Gate -->
-                <div class="validation-banner pass">
-                    <strong>✓ Full Identity Verification Gate Active (P2P-1.3)</strong>
-                    Before exposing any account balance or payment options, legacy attributes + external check must be validated. Failure routes to representative with IDV_Failure reason code.
-                </div>
+                <p class="step-indicator">Step 2 of 5 — Verify it's you</p>
+                <h2 class="page-title">Let's confirm it's you</h2>
+                <p class="intro-text">To keep your account safe, please check these details. We only show your account after this step.</p>
 
                 <form id="idvForm" class="idv-form">
                     <fieldset>
-                        <legend>Legacy Account Attributes</legend>
+                        <legend>Your details</legend>
                         
                         <div class="form-group">
                             <label for="fullName">Full Name</label>
-                            <input type="text" id="fullName" name="fullName" class="form-control" value="James Mitchell" readonly>
+                            <input type="text" id="fullName" name="fullName" class="form-control" placeholder="Your full name">
                         </div>
 
                         <div class="form-group">
@@ -45,13 +47,13 @@
 
                         <div class="form-group">
                             <label for="accountRef">Account Reference</label>
-                            <input type="text" id="accountRef" name="accountRef" class="form-control" value="UK-C-2024-0847" readonly>
+                            <input type="text" id="accountRef" name="accountRef" class="form-control" placeholder="Printed on your letter or statement">
                         </div>
                     </fieldset>
 
                     <fieldset>
-                        <legend>Security Questions (External Verification)</legend>
-                        <p class="legend-hint">These are verified against external data sources in real-time.</p>
+                        <legend>Security questions</legend>
+                        <p class="legend-hint">We use these to double-check your identity.</p>
                         
                         <div class="form-group">
                             <label for="phone">Last 4 digits of registered phone?</label>
@@ -66,27 +68,24 @@
 
                     <div class="form-group">
                         <div class="button-group">
-                            <button type="submit" class="btn btn-primary">Verify & Proceed to Account Summary</button>
-                            <button type="button" class="btn btn-secondary" onclick="goBack()">Back to Landing Page</button>
+                            <button type="submit" class="btn btn-primary">Verify and continue</button>
+                            <button type="button" class="btn btn-secondary" onclick="goBack()">Back</button>
                         </div>
                     </div>
                 </form>
 
                 <!-- Reviewer Exception Control -->
-                <div class="reviewer-section">
-                    <details>
-                        <summary>Reviewer: Test IDV Exception Path</summary>
+                <details class="demo-only">
+                        <summary>Demo only - IDV pass/fail test buttons and flow notes (not part of the customer experience)</summary>
                         <p class="reviewer-note">Use this to test the IDV failure flow:</p>
                         <div class="scenario-buttons" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                            <button type="button" class="btn btn-small" onclick="testIDVPass()">✓ IDV Pass → account-summary.html</button>
-                            <button type="button" class="btn btn-small" onclick="testIDVFail()">✗ IDV Fail → routed-support.html (IDV_Failure)</button>
+                            <button type="button" class="btn btn-small" onclick="testIDVPass()">IDV Pass → account-summary.html</button>
+                            <button type="button" class="btn btn-small" onclick="testIDVFail()">IDV Fail → routed-support.html (IDV_Failure)</button>
                         </div>
-                    </details>
-                </div>
 
                 <!-- Flow Documentation -->
                 <div class="help-box">
-                    <h4>🔄 Identity Verification Gate (P2P-1.3)</h4>
+                    <h4>Identity Verification Gate (P2P-1.3)</h4>
                     <p><strong>Purpose:</strong> Confirm customer identity before exposing balance and payment options.</p>
                     <p><strong>Validation Rules:</strong> Legacy attributes (name, DOB, postcode, account ref) + external security checks (phone digits, pet name) must all be valid.</p>
                     <p><strong>Outcomes:</strong></p>
@@ -96,12 +95,16 @@
                     </ul>
                     <p style="margin-top: 15px;"><strong>Audit Trail (P2P-4.1):</strong> Every attempt is logged with timestamp, screen, and action.</p>
                 </div>
+                </details>
+
             </section>
         </main>
     </div>
 
     <!-- Bottom Annotation Block -->
     <footer class="annotation-block">
+        <details class="annotation-toggle">
+        <summary>Screen annotation (reviewer only): story IDs, key data, rule, next step, branch outcome</summary>
         <div class="annotation-content">
             <p><strong>═════════════════════════════════════════════════════════════════════════</strong></p>
             <p><strong>Screen Name:</strong> Identity Verification (IDV) Gate</p>
@@ -112,6 +115,7 @@
             <p><strong>Branch Outcome:</strong> Happy Path (IDV_Passed) → Account Summary | Exception Path (IDV_Failure) → Routed to Representative</p>
             <p><strong>═════════════════════════════════════════════════════════════════════════</strong></p>
         </div>
+        </details>
     </footer>
 
     <script src="app.js"></script>

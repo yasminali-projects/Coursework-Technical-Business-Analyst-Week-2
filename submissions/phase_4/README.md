@@ -3,6 +3,8 @@
 > **Repository Folder Note:** Although stored in the `phase_4/` coursework folder, this prototype models **Phase 1 of the Smart-Recovery Portal** (matching the locked Phase 1 Scope, To-Be BPMN Workflow, and Jira Backlog `P2P-1.1`–`P2P-4.6`).
 >
 > **Prototype Scope Caution:** This is a low-fidelity, clickable HTML/CSS flow prototype with hard-coded sample data and zero backend—built strictly to validate journey sequence, business rules, and exception hand-offs.
+>
+> **Quick guide for reviewers:** [OUTPUTS.md](OUTPUTS.md) is a short companion to this README. It lists the required outputs, checks each Phase 4 requirement and shows where to see it, maps the screens to their Jira stories, and gives the click-through steps for the main path and the exception paths (including the demo customers). Start there for an easy overview, then use this README for the full screen-by-screen specification.
 
 ---
 
@@ -31,7 +33,7 @@
 ✅ **PROPOSED Compliance Labels** (red inline labels) on all unapproved thresholds:
 - ≤30 days Promise-to-Pay window
 - 2–4 instalments (minimum floor: typically ≥£100 per instalment)
-- Within 2-business-hours priority callback SLA (Mon–Fri 08:30–17:00 UK assumed operating window, excludes bank holidays)
+- Within 2-business-hours priority callback SLA, only for cases carrying the `PRIORITY VULNERABILITY FLAG` (P2P-3.2 / P2P-2.4) — **PROPOSED — Subject to Compliance Sign-Off** (ASSUMED operating window: Mon–Fri 08:30–17:00, assumed hours — not yet confirmed)
 - Label text: `PROPOSED — Subject to Compliance Sign-Off`
 
 ✅ **Phase 2 Placeholder Badges** (yellow inline labels) on deferred features:
@@ -68,7 +70,7 @@
   - Closes automated plan flow cleanly
   - Tags with `PRIORITY VULNERABILITY FLAG` + `Hardship_Vulnerability` reason code (internal only)
   - Fires `Alert_Rep_TL_Queue` audit entry
-  - Displays **SLA Callout** (within 2-business-hours Mon–Fri 08:30–17:00, `SLA_Breached` escalation preview to Team Leader view)
+  - Displays **SLA Callout** (PROPOSED within 2-business-hours for `PRIORITY VULNERABILITY FLAG` cases only; ASSUMED Mon–Fri 08:30–17:00, not yet confirmed; `SLA_Breached` escalation preview to Team Leader view, P2P-4.2)
   - Logs as immutable append-only audit entry (P2P-4.1)
   - Routes to routed-support.html with reassurance + callback confirmation
   
@@ -139,13 +141,14 @@ Every exit/logout action is logged to the append-only audit trail **before** ses
 
 ## 3. Screen-by-Screen Flow & Story Map (Task 1 + Task 3-4)
 
-### Screen 1: Landing Page & Eligibility Gate
-* **Related user story ID:** P2P-1.1 (Cohort Eligibility Gate), P2P-4.4 (SMS/Email Invite), P2P-4.1 (Audit Trail)
-* **Key data shown:** Account reference (UK-C-2024-0847), overdue balance (£420.00), original due date (15 Nov 2026), delinquency stage (early), risk flag (N), contact method selector (SMS/Email)
-* **Validation or business rule:** Eligibility gate: IF `delinquency_stage = early` AND `risk_flag = N` THEN eligible for self-service portal; ELSE Excluded_Cohort (never eligible). Reviewer toggle to test both paths.
+### Screen 1: Landing Page, Role Chooser & Eligibility Gate
+* **Related user story ID:** P2P-1.1 (Cohort Eligibility Gate), P2P-4.4 (SMS/Email Invite), P2P-4.1 (Audit Trail), P2P-4.2 (staff route target)
+* **Key data shown:** Role chooser (Customer / Collections Staff), contact method selector (SMS/Email), eligibility-gate status message. No balance, risk flag, delinquency stage or reason code is shown to the customer before IDV (P2P-1.3); the sample account card is a collapsed, reviewer-only block.
+* **Validation or business rule:** Eligibility gate: IF `delinquency_stage = early` AND `risk_flag = N` THEN eligible for self-service portal; ELSE Excluded_Cohort (never eligible). Reviewer toggle to test both paths. The role chooser is a navigation shortcut, not authentication: no password or login, and no new screens. In production reps use the existing collections system.
 * **Next steps in the journey:** 
-  - **Happy Path:** Eligible (early-stage, low-risk) → verify-identity.html (P2P-1.3)
+  - **Happy Path:** Customer → eligible (early-stage, low-risk) → verify-identity.html (P2P-1.3)
   - **Exception Path:** Excluded_Cohort → routed-support.html (P2P-3.1) with reason code + last step reached
+  - **Staff route:** Collections Staff → queue-observability.html (P2P-4.2), reviewer / staff only
 
 ---
 
@@ -200,7 +203,7 @@ Every exit/logout action is logged to the append-only audit trail **before** ses
 
 ### Screen 5: Confirmation & Next Steps
 * **Related user story ID:** P2P-2.5 (Commit-Then-Confirm Outcome), P2P-4.5 (Instant SMS/Email Receipt), P2P-4.6 (Nightly Legacy Batch Write-Back), P2P-4.1 (Audit Trail)
-* **Key data shown:** Confirmation reference ID (P2P-UK-C-2024-0847-YYYYMMDD-XXXXX format), commitment type (P2P or Instalment), agreed amount(s), payment date(s), off-portal payment instructions (bank transfer, payment reference, phone line), SMS/email receipt confirmation preview, Phase 1 Boundary notice (online commit, off-portal pay), callback scheduled within 2-business-hours SLA, nightly batch write-back queued for legacy system integration
+* **Key data shown:** Confirmation reference `CONF-2026-9041` (fixed for the prototype), commitment type (P2P or Instalment), agreed amount(s), payment date(s), off-portal payment instructions (bank transfer, payment reference, phone line), instant SMS/email receipt confirmation preview (`P2P-4.5`), Phase 1 Boundary notice (online commit, off-portal pay), "queued for nightly batch write-back" badge (`P2P-4.6`). A collapsed **Demo only - simulate missed payment (Broken_P2P, P2P-3.4)** control sets `Broken_P2P` with the confirmed commitment as history and routes to routed-support.html.
 * **Validation or business rule:** Phase 1 boundary strictly enforced: NO online card capture, NO partial payments, NO payment processing. All payments off-portal. Instant audit entry logged (P2P-4.1). Receipt pre-validated for dispatch (P2P-4.5). Case queued for nightly asynchronous write-back to legacy system (P2P-4.6).
 * **Next steps in the journey:**
   - **Fulfilled:** Case closed with commitment recorded, callback scheduled, receipt sent
@@ -209,11 +212,11 @@ Every exit/logout action is logged to the append-only audit trail **before** ses
 ---
 
 ### Screen 6: Routed-to-Representative & Unsupported Case Page
-* **Related user story ID:** P2P-3.1 (Representative Queue Entry), P2P-3.2 (Hardship Declaration Routing), P2P-3.3 (Abandonment Routing), P2P-3.4 (Callback Status Tracking), P2P-4.1 (Audit Trail)
+* **Related user story ID:** P2P-2.4 (Pre-Commit Hold Check routing), P2P-3.1 (Representative Queue Entry), P2P-3.2 (Hardship Declaration Routing), P2P-3.3 (Abandonment Routing), P2P-3.4 (Callback Status Tracking), P2P-4.1 (Audit Trail)
 * **Key data shown:**
   - **Customer-Facing View:** Calm, empathetic reassurance message; callback confirmation with ETA; contact details; NO vulnerability labels, NO internal flags, NO reason codes
   - **Reviewer-Only Rep-Preview Panel (Collapsed `<details>`, Internal Only):** Reason code (Excluded_Cohort, IDV_Failure, Hardship_Vulnerability, Ineligible_Plan, Incomplete_Session, Broken_P2P, Legal_Hold, Complaint_Hold), Last step reached, `PRIORITY VULNERABILITY FLAG` (if applicable, pulsing red), Prior commitment history (Broken_P2P cases), `Alert_Rep_TL_Queue` escalation metadata, SLA & escalation timestamps
-* **Validation or business rule:** Duty of Care enforced: customer-facing view NEVER exposes internal metadata (vulnerability flags, reason codes, risk assessments). Reviewer-only rep-preview panel sandboxed in collapsed `<details>` element. SLA callout displays (within 2-business-hours Mon–Fri 08:30–17:00, excluding UK bank holidays; post-17:00 flags start 08:30 next business day). `SLA_Breached` escalations preview to Team Leader view.
+* **Validation or business rule:** Duty of Care enforced: customer-facing view NEVER exposes internal metadata (vulnerability flags, reason codes, risk assessments). Reviewer-only rep-preview panel sandboxed in collapsed `<details>` element. SLA callout displays (PROPOSED within 2-business-hours, `PRIORITY VULNERABILITY FLAG` cases only; ASSUMED Mon–Fri 08:30–17:00, not yet confirmed, excluding UK bank holidays; post-17:00 flags start 08:30 next business day). `SLA_Breached` escalations preview to Team Leader view.
 * **Next steps in the journey:**
   - Callback scheduled with customer
   - Rep reviews reason code + context from rep-preview panel
@@ -222,33 +225,35 @@ Every exit/logout action is logged to the append-only audit trail **before** ses
 
 ---
 
-### Screen 7: Operational Queue Observability View
-* **Related user story ID:** P2P-4.2 (Queue Live Telemetry + Nightly-Lagged Separation), P2P-4.3 (Callback Outcome Logging), P2P-3.5 (Manual Stacked-Risk Flag), P2P-4.1 (Audit Trail)
-* **Key data shown:**
-  - **Live Portal Telemetry (Real-Time):**
-    - Accounts in progress (live P2P/plan submissions)
-    - Accounts overdue (live Overdue status, due date passed)
-    - P2P commitments made today (count, avg commitment time)
-    - Fallout reason codes (counts by type)
-    - Live portal queue aging (oldest case entry time)
-    - `SLA_Breached` escalations (cases exceeding 2-business-hour priority callback SLA)
-  - **Nightly-Lagged Metrics (Post-Batch):**
-    - Explicit **last nightly batch sync timestamp** (displayed as: "Last Sync: 2026-12-09 06:00:00 GMT")
-    - Excluded_Cohort aging (cases never eligible, historical count by days)
-    - Broken_P2P count & aging post-nightly reconciliation (unpaid post-commitment due date)
-    - Verified P2P fulfilment rate (% of P2P cases resulting in Commitment_Fulfilled)
-    - Channel resolution split (SMS callback, email callback, inbound call, etc.)
-  - **Phase 1 Manual Stacked-Risk Flag (P2P-3.5):**
-    - Rep-initiated action button (Phase 1 feature) with `[Phase 2]` badge on auto-trigger column
-    - Prevents Phase 2 scope creep into Phase 1 delivery
-  - **Callback Outcome Logger (P2P-4.3):**
-    - Rep dropdown outcomes: Resolved / Paid, New P2P / Plan Logged, Vulnerability / Specialist Hand-off, **Still Open — Re-Queue**
-    - Re-Queue outcome returns case to active queue with full context (last step, reason code, metadata preserved)
-* **Validation or business rule:** Strict separation of live vs. lagged metrics prevents false alarms from 24-hour batch lag. Nightly sync timestamp explicit and always visible. Broken_P2P separated into own section (never mixed with real-time Overdue). Manual Stacked-Risk action clearly Phase 1 only; auto-trigger deferred to Phase 2. Callback outcomes support closed-loop resolution tracking.
-* **Next steps in the journey:**
-  - Reps use live telemetry to prioritize queue (oldest cases, SLA-breached escalations, PRIORITY VULNERABILITY flags)
-  - Reps use nightly metrics to track historical fallout, fulfillment rate, and channel effectiveness
-  - Rep selects callback outcome; Still Open — Re-Queue loops case back to active queue for follow-up
+### Screen 7: Smart-Recovery Portal — Phase 1 Prototype, collections queue (queue-observability.html)
+* **Related user story ID:** P2P-4.2 (Live vs Nightly-Lagged Telemetry), P2P-4.3 (Callback Outcome Logging), P2P-3.1 (Pre-populated Rep Context), P2P-3.5 (Manual Stacked-Risk Flag; auto-trigger is a Phase 2 placeholder), P2P-4.1 (Audit Trail)
+* **Key data shown:** "Latest routed case" card (customer, account ref, reason code, last step reached, `PRIORITY VULNERABILITY FLAG` + `Alert_Rep_TL_Queue` only when set, Broken P2P history, last 3 audit entries; never for `Legal_Hold` / `Complaint_Hold`); "Live Portal Telemetry (updates live)" tiles incl. live Overdue and `SLA_Breached` escalations to Team Leader; "Nightly-Lagged Metrics (last batch sync: timestamp)" incl. `Broken_P2P` and `Excluded_Cohort` aging; reason-code filters (`Excluded_Cohort`, `IDV_Failure`, `Hardship_Vulnerability`, `Ineligible_Plan`, `Legal_Hold`, `Complaint_Hold`, `Incomplete_Session`, `Broken_P2P`), PRIORITY VULNERABILITY FLAG filter, Stacked-Risk filter (Phase 2 Placeholder badge); manual Stacked-Risk flag (Phase 1) vs auto-trigger `[Phase 2]`; callback outcome logger (Resolved / Paid, New P2P / Plan Logged, Vulnerability / Specialist Hand-off, Still Open — Re-Queue).
+* **Validation or business rule:** Live and nightly-lagged metrics are kept in separate headed sections so the 24-hour batch lag never reads as live; `Broken_P2P` sits only in the nightly section. The 2-business-hour callback SLA is labelled **PROPOSED — Subject to Compliance Sign-Off** (assumed hours — not yet confirmed; applies only to `PRIORITY VULNERABILITY FLAG` cases, P2P-3.2 / P2P-2.4; `SLA_Breached` escalation is P2P-4.2). The last nightly batch sync timestamp is shown as `10 Dec 2026, 02:00 UTC`; the page uses a wide container (`class="container wide"`). Reached through the role chooser, which is navigation, not authentication. Marked "Reviewer / Staff only - never shown to customers".
+* **Next steps in the journey:** Rep reviews the latest routed case and queue, calls the customer, logs an outcome (Still Open — Re-Queue returns the case to the active queue with full context); "Switch role" returns to index.html. "Simulate Portal Activity" is demo-only and collapsed.
+
+---
+
+## Demo tools & demo customers (reviewer only)
+
+Demo tools are collapsed under **"Demo tools - reviewer only"** on every page, and every demo-only block is labelled **"Demo only"**. They are not part of the customer or rep experience. Selecting a demo customer pre-loads sessionStorage so each journey can be shown quickly.
+
+| Name | Account ref | Balance | Case type | Expected outcome (screen / reason code) |
+|---|---|---|---|---|
+| Sarah Mitchell | UK-C-2024-0847 | £420.00 | Happy path | Confirmation screen |
+| James Patel | UK-C-2024-1123 | £310.50 | IDV failure | `IDV_Failure` |
+| Olivia Thompson | UK-C-2024-1290 | £180.00 | Ineligible plan | `Ineligible_Plan` |
+| Mohammed Rahman | UK-C-2024-1406 | £560.00 | Vulnerable customer | `Hardship_Vulnerability` + PRIORITY VULNERABILITY FLAG |
+| Emma Clarke | UK-C-2024-1517 | £740.00 | Legal hold | `Legal_Hold` |
+| Liam O'Connor | UK-C-2024-1632 | £295.00 | Complaint hold | `Complaint_Hold` |
+| Aisha Khan | UK-C-2024-1745 | £390.00 | Previously broken P2P | `Broken_P2P` |
+| Tom Williams | UK-C-2024-1858 | £265.00 | Abandoned session | `Incomplete_Session` |
+| George Bennett | UK-C-2024-1960 | £1,850.00 | Outside Phase 1 cohort | `Excluded_Cohort` |
+
+**How to open the prototype:** serve the `phase_4` folder (`python3 -m http.server 8080` from inside `phase_4`) and open `http://localhost:8080/index.html`, or just double-click `index.html`.
+
+**Role chooser is navigation, not authentication.** There is no login; in production reps use the existing collections system.
+
+**Scope guardrail:** Phase 1 only, stories P2P-1.1 to P2P-4.6. Phase 2 items (Stacked-Risk auto-trigger, online card/partial payment capture, duplicate-check suppression) are placeholders only.
 
 ---
 
@@ -275,7 +280,7 @@ Audit trail preserved in `sessionStorage.auditTrail` (session-scoped, clears on 
 | **Excluded Cohort** | index.html toggle OR delinquency_stage ≠ early OR risk_flag ≠ N | Excluded_Cohort | routed-support.html | ✓ Reason code, Last step reached |
 | **IDV Fail** | verify-identity.html "IDV Fail" button OR failed external check | IDV_Failure | routed-support.html | ✓ Reason code, Last step reached (verify-identity.html) |
 | **Ineligible Plan** | P2P > 30 days OR plan < 2 / > 4 OR instalment floor violated | Ineligible_Plan | routed-support.html | ✓ Reason code, Attempted terms, Last step reached |
-| **Hardship Declared** | account-summary.html "Declare Hardship" button OR anytime in flow | Hardship_Vulnerability | routed-support.html | ✓ Reason code, **PRIORITY VULNERABILITY FLAG**, SLA 2h, Last step reached |
+| **Hardship Declared** | account-summary.html "Declare Hardship" button OR anytime in flow | Hardship_Vulnerability | routed-support.html | ✓ Reason code, **PRIORITY VULNERABILITY FLAG**, PROPOSED SLA 2h (flagged cases only), Last step reached |
 | **Legal Hold** | Simulated mid-commit validation (promise-to-pay.html or payment-plan.html) | Legal_Hold | routed-support.html | ✓ Reason code, Last step reached (no PRIORITY flag) |
 | **Complaint Hold** | Simulated mid-commit validation | Complaint_Hold | routed-support.html | ✓ Reason code, Last step reached (no PRIORITY flag) |
 | **Incomplete Session** | "Abandoned 24h" scenario selector OR exit after 24h without confirmation | Incomplete_Session | routed-support.html | ✓ Reason code, Last step reached, Reminder already dispatched |

@@ -1,15 +1,22 @@
 <!DOCTYPE html>
+<!--
+  Screen: Routed-to-Representative & Unsupported Case Page
+  * Related user story ID: P2P-2.4, P2P-3.1, P2P-3.2, P2P-3.3, P2P-3.4, P2P-4.1
+  * Key data shown: Customer view: reassurance message, callback timing, contact details; name and account details only after IDV. Reviewer-only Rep-Preview: reason code, last step, PRIORITY flag, SLA label, audit trail.
+  * Validation or business rule: Customer view never exposes vulnerability labels, internal flags or reason codes (P2P-3.1 to P2P-3.4); all routed cases logged append-only (P2P-4.1).
+  * Next steps in the journey: Representative contacts customer within PROPOSED SLA; callback outcome logged in queue-observability.html
+-->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart-Recovery Portal — Phase 1 | Routed to Representative</title>
+    <title>Smart-Recovery Portal — Phase 1 Prototype</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>Smart-Recovery Portal — Phase 1 <span class="story-id-badge">Story: P2P-3.1 / P2P-3.2 / P2P-3.3 / P2P-3.4 / P2P-4.1</span></h1>
+            <h1>Smart-Recovery Portal — Phase 1 Prototype <span class="story-id-badge">Story: P2P-2.4 / P2P-3.1 / P2P-3.2 / P2P-3.3 / P2P-3.4 / P2P-4.1</span></h1>
             <p class="subtitle">We're Here to Help</p>
         </header>
 
@@ -18,19 +25,26 @@
                 <!-- CUSTOMER-FACING VIEW (ALWAYS VISIBLE) -->
                 <div class="customer-view">
                     <div class="reassurance-banner">
-                        <h2>✓ We're Here to Help</h2>
-                        <p class="reassurance-message">Your case requires personalised support from our collections team. We've arranged for a representative to contact you shortly with options tailored to your situation.</p>
+                        <h2 class="page-title" id="supportHeading">We're here to help</h2>
+                        <p class="reassurance-message">The best next step is a conversation with one of our team, who can look at options that fit your situation. We've arranged for a representative to contact you.</p>
+                    </div>
+
+                    <!-- Shown only after identity verification has passed -->
+                    <div class="account-box" id="customerAccountBox" style="display: none;">
+                        <div class="account-detail"><span class="label">Account Reference</span><span class="value" id="accountRefCustomer"></span></div>
+                        <div class="account-detail"><span class="label">Overdue Balance</span><span class="value amount" id="balanceCustomer"></span></div>
+                        <div class="account-detail"><span class="label">Original Due Date</span><span class="value" id="dueDateCustomer"></span></div>
                     </div>
 
                     <!-- Callback Confirmation -->
                     <div class="callback-box">
-                        <h3>What to Expect</h3>
+                        <h3>What to expect</h3>
                         <div class="callback-item">
-                            <span class="label">Callback Timing:</span>
-                            <span class="value">Within <strong>2 business hours</strong> (Mon–Fri 08:30–17:00 UK time; assumed hours — confirm before Friday)</span>
+                            <span class="label">When we will call:</span>
+                            <span class="value">We will call you as soon as we can; our proposed target is within <strong>2 business hours</strong> <span class="badge-proposed">PROPOSED — Subject to Compliance Sign-Off</span><br><small>ASSUMED operating window: Mon–Fri 08:30–17:00 (assumed hours — not yet confirmed)</small></span>
                         </div>
                         <div class="callback-item">
-                            <span class="label">What We'll Discuss:</span>
+                            <span class="label">What we'll talk about:</span>
                             <ul>
                                 <li>Your account situation and any concerns</li>
                                 <li>Payment options that work for your circumstances</li>
@@ -46,11 +60,11 @@
 
                     <!-- Help & Support -->
                     <div class="help-box">
-                        <h3>In the Meantime</h3>
+                        <h3>Need help sooner?</h3>
                         <p>If you need immediate assistance, you can reach our team directly:</p>
                         <div class="contact-info">
                             <div><strong>Phone:</strong> 0800 123 4567</div>
-                            <div><strong>Hours:</strong> Mon–Fri 08:30–17:00 UK time</div>
+                            <div><strong>Hours:</strong> ASSUMED operating window: Mon–Fri 08:30–17:00 (assumed hours — not yet confirmed)</div>
                             <div><strong>Email:</strong> support@smartrecovery.co.uk</div>
                         </div>
                     </div>
@@ -59,17 +73,17 @@
 
                     <!-- Exit Session Option for Customer -->
                     <div class="button-group" style="margin-top: 2rem; text-align: center;">
-                        <button type="button" class="btn btn-secondary" onclick="exitSession()">Return to Home Page</button>
+                        <button type="button" class="btn btn-secondary" onclick="exitSession()">Back to home</button>
                     </div>
                 </div>
 
                 <!-- REVIEWER-ONLY REP-PREVIEW PANEL (COLLAPSED BY DEFAULT) -->
                 <div class="reviewer-section">
-                    <details>
-                        <summary>🔒 Reviewer: Rep-Preview Panel & Audit</summary>
+                    <details class="demo-only">
+                        <summary>Reviewer only - Rep-Preview Panel &amp; Audit (never shown to the customer)</summary>
                         <div class="rep-preview-panel">
                             <h3>Representative Queue Data (Internal Only)</h3>
-                            <p class="note-important">⚠ <strong>This information is NEVER shown to the customer.</strong> It is only for internal representatives and queue management.</p>
+                            <p class="note-important"><strong>This information is NEVER shown to the customer.</strong> It is only for internal representatives and queue management.</p>
 
                             <!-- Reason Code -->
                             <div class="data-row">
@@ -92,7 +106,7 @@
                             <!-- SLA Label -->
                             <div class="data-row">
                                 <span class="label">SLA (Assumed):</span>
-                                <span class="value sla-label">PROPOSED within 2 business hours (Mon–Fri 08:30–17:00 UK; assumed hours — confirm before Friday; post-17:00 start 08:30 next day); subject to baseline volume & Compliance sign-off</span>
+                                <span class="value sla-label">PROPOSED — Subject to Compliance Sign-Off: within 2 business hours, applies only to cases carrying the PRIORITY VULNERABILITY FLAG (ASSUMED operating window: Mon–Fri 08:30–17:00 (assumed hours — not yet confirmed); post-17:00 start 08:30 next day); subject to baseline volume</span>
                             </div>
 
                             <!-- Broken P2P History -->
@@ -132,18 +146,21 @@
 
     <!-- Bottom Annotation Block -->
     <footer class="annotation-block">
+        <details class="annotation-toggle">
+        <summary>Screen annotation (reviewer only): story IDs, key data, rule, next step, branch outcome</summary>
         <div class="annotation-content">
             <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
             <p><strong>Screen Name:</strong> Routed-to-Representative & Unsupported Case Page</p>
-            <p><strong>Mapped Jira Story IDs:</strong> P2P-3.1, P2P-3.2, P2P-3.3, P2P-3.4, P2P-4.1</p>
-            <p><strong>Key Data Shown (Customer View):</strong> Reassurance message, callback timing (within 2 business hours), contact details, support options</p>
-            <p><strong>Key Data Shown (Rep-Preview, Internal Only):</strong> Reason code (Excluded_Cohort, IDV_Failure, Hardship_Vulnerability, Ineligible_Plan, Incomplete_Session, Broken_P2P, Legal_Hold, Complaint_Hold), Last Step Reached, PRIORITY VULNERABILITY FLAG (Alert_Rep_TL_Queue for hardship), SLA label (PROPOSED 2 business hours Mon–Fri 08:30–17:00; post-17:00 starts 08:30 next day), Broken_P2P prior commitment history, append-only audit trail</p>
+            <p><strong>Mapped Jira Story IDs:</strong> P2P-2.4, P2P-3.1, P2P-3.2, P2P-3.3, P2P-3.4, P2P-4.1</p>
+            <p><strong>Key Data Shown (Customer View):</strong> Reassurance message, callback timing (within 2 business hours, PROPOSED — Subject to Compliance Sign-Off; ASSUMED operating window: Mon–Fri 08:30–17:00, assumed hours — not yet confirmed; stated as a proposed target, not a guarantee), contact details, support options</p>
+            <p><strong>Key Data Shown (Rep-Preview, Internal Only):</strong> Reason code (Excluded_Cohort, IDV_Failure, Hardship_Vulnerability, Ineligible_Plan, Incomplete_Session, Broken_P2P, Legal_Hold, Complaint_Hold), Last Step Reached, PRIORITY VULNERABILITY FLAG (Alert_Rep_TL_Queue for hardship), SLA label (PROPOSED — Subject to Compliance Sign-Off; 2 business hours, only for cases with the PRIORITY VULNERABILITY FLAG (P2P-3.2 / P2P-2.4), not Legal_Hold / Complaint_Hold; ASSUMED operating window: Mon–Fri 08:30–17:00 (assumed hours — not yet confirmed); post-17:00 starts 08:30 next day), Broken_P2P prior commitment history, append-only audit trail</p>
             <p><strong>Validation / Business Rule:</strong> (a) Customer view: calm, empathetic, never expose vulnerability labels, internal flags, or reason codes (P2P-3.1, P2P-3.2, P2P-3.3, P2P-3.4). (b) Rep-preview panel (collapsed/annotated, internal only): displays reason code, last step, PRIORITY flag, SLA label, audit trail. (c) Hardship cases flagged with PRIORITY VULNERABILITY FLAG (Alert_Rep_TL_Queue). (d) All routed cases logged with append-only audit entry (P2P-4.1).</p>
             <p><strong>Next Step:</strong> Representative reviews case and contacts customer within SLA; closed-loop callback outcome logged (Resolved/Paid, New P2P/Plan, Vulnerability/Specialist, Still Open–Re-Queue) in queue-observability.html</p>
-            <p><strong>Branch Outcome:</strong> Customer views only reassurance + callback details | Rep accesses internal preview (reason code, audit trail, vulnerability flag) | Re-Queue sends case back to active queue with full context</p>
-            <p><strong>Demo Selector Note:</strong> "Legal Hold" button tests all non-hardship mid-cycle holds including phone/bank holds; "Complaint Hold" button tests complaint-specific holds separately; "Broken P2P Re-Entry" tests prior P2P history display</p>
+            <p><strong>Branch Outcome:</strong> Customer views only reassurance + callback details | Rep accesses internal preview (reason code, audit trail, vulnerability flag) | Re-Queue sends case back to active queue with full context | Broken_P2P arrives from the demo-only missed-payment simulator on confirmation.html (P2P-3.4)</p>
+            <p><strong>Demo Selector Note:</strong> The "Demo tools - reviewer only" panel (demo customers) tests all paths: Legal Hold covers non-hardship mid-cycle holds including phone/bank holds; Complaint Hold covers complaint-specific holds; Broken P2P Re-Entry tests prior P2P history display</p>
             <p><strong>═══════════════════════════════════════════════════════════════</strong></p>
         </div>
+        </details>
     </footer>
 
     <script src="app.js"></script>
@@ -172,6 +189,19 @@
             if (brokenP2PHistory) {
                 document.getElementById('brokenP2PRow').style.display = 'flex';
                 document.getElementById('brokenP2PDisplay').textContent = brokenP2PHistory;
+            }
+
+            // Personalise the customer view only after identity verification has passed
+            if (sessionStorage.getItem('idvResult') === 'pass') {
+                const customerName = sessionStorage.getItem('customerName');
+                if (customerName) {
+                    document.getElementById('supportHeading').textContent = 'Thank you, ' + customerName + ' — we\'re here to help';
+                }
+                const custBal = sessionStorage.getItem('overdueBal');
+                document.getElementById('accountRefCustomer').textContent = sessionStorage.getItem('accountRef') || '—';
+                document.getElementById('balanceCustomer').textContent = custBal ? '£' + custBal : '—';
+                document.getElementById('dueDateCustomer').textContent = sessionStorage.getItem('originalDueDate') || '—';
+                document.getElementById('customerAccountBox').style.display = '';
             }
 
             // Load account data
